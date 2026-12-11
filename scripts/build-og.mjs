@@ -251,15 +251,15 @@ const html = `<!doctype html>
         <div class="logo">${logoSvg}</div>
         <div class="pay-badge">PAY</div>
       </div>
-      <div class="pill">XSL · <span class="glyph">℈</span> · PAYMENT PROCESSOR</div>
+      <div class="pill"><span class="glyph">℈</span> · DIRECT BUSINESS PAYMENTS</div>
     </div>
 
     <div class="mid">
       <div>
-        <h1>Self-hosted checkout for<em>quantum-safe cash.</em></h1>
+        <h1>Accept Scruple<em>with zero fees.</em></h1>
         <p class="sub">
-          SIP-0002 post-quantum ecash by default, watch-only cold wallets,
-          2FA-guarded HD hot wallets, signed webhooks, and native MCP.
+          Instant checkout, direct payouts, zero chargebacks, and complete
+          control over your revenue—built for modern businesses.
         </p>
       </div>
 
@@ -279,13 +279,13 @@ const html = `<!doctype html>
 
     <div class="bottom">
       <div class="meta">
-        <span>SIP-0002 ECASH</span>
+        <span>0% PROCESSING FEES</span>
         <span class="dot">·</span>
-        <span>0% FEES</span>
+        <span>INSTANT CHECKOUT</span>
         <span class="dot">·</span>
-        <span>0-CONF + DSPROOFS</span>
+        <span>NO CHARGEBACKS</span>
         <span class="dot">·</span>
-        <span>RUST + SQLITE</span>
+        <span>FREE &amp; OPEN SOURCE</span>
       </div>
       <div class="domain">pay.scruple.money</div>
     </div>

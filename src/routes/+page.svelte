@@ -21,7 +21,7 @@
         url: 'https://pay.scruple.money/',
         codeRepository: 'https://github.com/scruple-money/scruple-pay',
         description:
-          'Open-source, self-hosted payment processor and hosted checkout server for Scruple (XSL / ℈) with SIP-0002 post-quantum ecash (scruple-mint) as the default payment method alongside watch-only cold wallets, optional 2FA-enforced SQIsign HD hot wallets, REST API, signed webhooks, and native MCP server.',
+          'Free, open-source checkout and payment software for businesses to accept Scruple payments online, by invoice, or in person with 0% processing fees, instant confirmation, and no chargebacks.',
         offers: {
           '@type': 'Offer',
           price: '0',
@@ -44,113 +44,104 @@
 
   const stats = [
     { value: '0%', label: 'Processing fees, forever' },
-    { value: 'Instant', label: 'SIP-0002 ecash & 0-conf' },
-    { value: '2 gr', label: 'Sub-dust ecash floor' },
-    { value: '1', label: 'Rust binary + SQLite WAL' }
+    { value: 'Instant', label: 'Checkout confirmation' },
+    { value: 'Zero', label: 'Chargebacks or account holds' },
+    { value: '100%', label: 'Control of your revenue' }
   ];
 
   const pillars = [
     {
       num: '01',
-      title: 'SIP-0002 ecash by default',
-      body: 'New stores default to instant post-quantum ecash via allowlisted scruple-mint BFT federations. Customers submit scashA… bearer tokens, swapped immediately with Winterfell FRI STARK proofs and verified ML-DSA-65 quorum attestations—even for micro-payments down to 2 grains.'
+      title: 'Stop losing 3% to card fees',
+      body: 'Card processors take a percentage of every sale, tack on monthly fees, and make you wait days for your own money. ScruplePay is free software you run yourself—so you keep 100% of every order.'
     },
     {
       num: '02',
-      title: 'Cold on-chain custody & 0-conf',
-      body: 'Run dual-rail or on-chain-only XSL alongside ecash using watch-only address pools, native v2 M-of-N SQIsign multisig vaults, or an optional BIP-39 HD hot wallet. Instant 0-conf settlement is guarded by live dsproofs monitoring, with mandatory TOTP 2FA on every send or melt.'
+      title: 'Paid in seconds, no chargebacks',
+      body: 'Customers scan a QR code and pay immediately—whether it is a quick coffee at the counter or a large client invoice. Once confirmed, payments are final with no surprise disputes or frozen balances.'
     },
     {
       num: '03',
-      title: 'Built for merchants & AI agents',
-      body: 'Serve dual-rail checkout pages with live Server-Sent Events, integrate via scoped Bearer REST APIs and public POST /checkout/:id/ecash redemption, verify SSRF-pinned HMAC-SHA256 webhooks, or connect agents over Streamable HTTP MCP.'
+      title: 'No technical background needed',
+      body: 'Run everything from a clean store dashboard. Create payment links in seconds, add staff accounts with safe permissions, or hand our simple developer guide to whoever manages your website.'
     }
   ];
 
   const walletComparison = [
     {
-      property: 'Payment rail & finality',
-      ecash: 'L2 Default · Instant swap-on-receipt (0 L1 conf)',
-      pool: 'L1 On-Chain · 0-conf default (or 1–12 blocks)',
-      staticAddr: 'L1 On-Chain · 0-conf default (or 1–12 blocks)',
-      hot: 'L1 On-Chain · 0-conf default (or 1–12 blocks)',
+      property: 'Checkout speed',
+      instant: 'Instant (clears in seconds)',
+      vault: 'Fast (instant or standard)',
+      treasury: 'Fast (instant or standard)',
+      builtin: 'Fast (instant or standard)',
       highlight: true
     },
     {
-      property: 'Minimum invoice amount',
-      ecash: '2 grains (merchant absorbs 1 gr swap fee)',
-      pool: '5,000 grains (0.00005 XSL dust floor)',
-      staticAddr: '5,000 grains (0.00005 XSL dust floor)',
-      hot: '5,000 grains (0.00005 XSL dust floor)',
+      property: 'Order size',
+      instant: 'Even tiny purchases & tips',
+      vault: 'Standard & large orders',
+      treasury: 'Large orders & deposits',
+      builtin: 'Standard store orders',
       highlight: true
     },
     {
-      property: 'Keys & protocol on server',
-      ecash: 'Encrypted per-store SIP-0002 wallet (STARKs + ML-DSA-65)',
-      pool: 'None (Cold / Watch-Only)',
-      staticAddr: 'None (Cold / Watch-Only)',
-      hot: 'AES-256-GCM Encrypted 64B Seed',
+      property: 'Where spending keys live',
+      instant: 'Encrypted on your server',
+      vault: '100% offline (never online)',
+      treasury: 'Offline across co-owners',
+      builtin: 'Encrypted on your server',
       highlight: true
     },
     {
-      property: 'Unique address / conflict safety',
-      ecash: 'Explicit mint allowlist + /v1/checkstate pre-check',
-      pool: 'Unique address per invoice (seen_addresses)',
-      staticAddr: 'Single address (409 unique amount check)',
-      hot: 'Auto BIP-39 HD derivation + gap scan'
-    },
-    {
-      property: 'Outgoing Send / Melt / Sweep',
-      ecash: 'Send scashA… & Melt to L1 (Owner + live TOTP 2FA)',
-      pool: 'No (cold spend offline)',
-      staticAddr: 'No (cosigner spend offline)',
-      hot: 'Send / Send Max (Owner + live TOTP 2FA)'
+      property: 'Payouts from dashboard',
+      instant: 'Yes (Owner + 2FA code)',
+      vault: 'Managed offline by owner',
+      treasury: 'Requires multi-person approval',
+      builtin: 'Yes (Owner + 2FA code)'
     },
     {
       property: 'Best suited for',
-      ecash: 'Default instant & sub-dust merchant checkouts',
-      pool: 'On-chain stores prioritizing cold-storage security',
-      staticAddr: 'Treasury v2 multisig vaults & low concurrency',
-      hot: 'Zero-maintenance L1 derivation & operational funds'
+      instant: 'Everyday checkouts, cafes & digital goods',
+      vault: 'Businesses prioritizing maximum offline safety',
+      treasury: 'Partnerships & larger company reserves',
+      builtin: 'Hands-off setup & easy supplier payouts'
     }
   ];
 
   const securityFeatures = [
     {
-      title: 'Explicit mint allowlist & swap-on-receipt',
-      body: 'Submitted scashA… tokens are strictly decoded and checked against store-allowlisted mints (never auto-joined), pre-verified via /v1/checkstate, bounded by a 4-permit STARK proving semaphore + 10/m IP limiter, and settled only after ML-DSA-65 quorum attestation.'
+      title: 'No middleman holds your money',
+      body: 'Payments go straight to wallets you control. There is no third-party payment company sitting on your revenue, holding rolling reserves, or suspending your merchant account.'
     },
     {
-      title: 'AES-256-GCM & encrypted ecash wallets',
-      body: 'Per-store SIP-0002 wallet stores (ecash/<store_id>/wallet.json with WAL crash recovery), hot-wallet seeds, TOTP secrets, webhook signing secrets, and external RPC tokens are encrypted using SCRUPLEPAY_MASTER_KEY or auto-generated mode-0600 .master_key.'
+      title: 'No chargeback fraud',
+      body: 'Once a Scruple payment is verified, it cannot be reversed behind your back. Protect your margins from fraudulent disputes and costly chargeback penalties.'
     },
     {
-      title: 'RFC 6238 TOTP 2FA & custody gating',
-      body: 'Atomic anti-replay TOTP enforces two-step login and strictly mandates a live 6-digit code on every outgoing ecash send, ecash melt, and hot-wallet coin send—plus mint allowlist edits and mnemonic imports once 2FA is enabled.'
+      title: 'Two-factor lock on every payout',
+      body: 'Moving money out of your store always requires an owner login plus a live 6-digit code from an authenticator app—protecting your balance even if a password is ever compromised.'
     },
     {
-      title: 'Multi-vector DNS-pinned SSRF defense',
-      body: 'Both outbound webhooks and mint/guardian HTTP clients disable redirects, validate DNS/IPs against private/loopback/CGNAT/ULA denylists, and unconditionally block link-local & cloud metadata IPs (169.254.0.0/16, fe80::/10).'
+      title: 'Automatic payment verification',
+      body: 'ScruplePay checks every incoming payment automatically. Incomplete, expired, or conflicting payments are caught immediately before an order is ever marked ready to ship.'
     },
     {
-      title: 'Strict API, MCP & secret hygiene',
-      body: 'Scoped sp_... API keys and /mcp never expose ecash notes/seeds, hot-wallet seeds, or send/melt endpoints. Secret-bearing routes emit Cache-Control: no-store, private and wrap mnemonics in zeroized memory.'
+      title: 'Safe permissions for your team',
+      body: 'Give cashiers access to ring up sales and let bookkeepers view or export order history, while keeping wallet settings and payouts strictly locked to store owners.'
     },
     {
-      title: 'Hardened non-root containers',
-      body: 'Both scruple-node and scruple-pay run as UID/GID 1000:1000 with cap_drop: [ALL] and no-new-privileges:true. Node RPC stays strictly internal to the Docker bridge with mode-0600 .cookie auth and Argon2id + constant-time CSRF.'
+      title: 'Encrypted & easy to back up',
+      body: 'Sensitive store records stay encrypted on your own server. Write down a simple 24-word recovery phrase during setup so you can always restore access to your funds.'
     }
   ];
 
-  const mcpTools = [
-    { name: 'get_store_info', scope: 'store:read', purpose: 'Store config, default payment method, ecash mint balance/readiness & pool counts' },
-    { name: 'create_invoice', scope: 'invoices:write', purpose: 'Create ecash/on-chain invoice (optional rail overrides) and return checkout_url & ecash details' },
-    { name: 'get_invoice', scope: 'invoices:read', purpose: 'Fetch invoice status, paid_method, ecash details, confirmations & payments' },
-    { name: 'list_invoices', scope: 'invoices:read', purpose: 'Filter and list store invoices by status or order_id (including paid_method)' },
-    { name: 'get_node_and_wallet_status', scope: 'store:read', purpose: 'Live Scruple node height, sync, dsproofs + store ecash mints & pool health' },
-    { name: 'list_webhooks', scope: 'webhooks:manage', purpose: 'List configured store webhooks and delivery summaries' },
-    { name: 'create_webhook', scope: 'webhooks:manage', purpose: 'Register a webhook endpoint and return its whsec_ secret' },
-    { name: 'test_webhook', scope: 'webhooks:manage', purpose: 'Dispatch a signed webhook.test event immediately' }
+  const businessCapabilities = [
+    { name: 'Payment Links', badge: 'No code', purpose: 'Create a checkout link in seconds and send it by email, text, or invoice' },
+    { name: 'Counter QR', badge: 'In-person', purpose: 'Show a QR code on a tablet or register and see confirmation live' },
+    { name: 'Online Store', badge: 'Websites', purpose: 'Connect your e-commerce checkout so paid orders fulfill automatically' },
+    { name: 'Team Accounts', badge: 'Multi-user', purpose: 'Separate owner, manager, and view-only roles for cashiers and accountants' },
+    { name: 'Multiple Stores', badge: 'Multi-brand', purpose: 'Manage multiple locations, brands, or storefronts from one dashboard' },
+    { name: 'Automation Ready', badge: 'AI & tools', purpose: 'Connect invoicing and order lookups to modern automation tools safely' }
   ];
 
   onMount(() => {
@@ -172,8 +163,8 @@
 </script>
 
 <SeoHead
-  title="ScruplePay — Self-hosted SIP-0002 ecash & XSL payment processor"
-  description="Accept Scruple (XSL / ℈) with zero fees via SIP-0002 post-quantum ecash (scruple-mint) as the default payment method plus full on-chain watch-only cold wallets, optional 2FA-protected HD hot wallets, REST API, signed webhooks, and native MCP server."
+  title="ScruplePay — Accept Scruple payments with zero fees"
+  description="Free, open-source checkout software for businesses to accept Scruple payments online, by invoice, or at the counter—0% processing fees, instant confirmation, and no chargebacks."
   path="/"
   jsonLd={homeJsonLd}
 />
@@ -181,25 +172,24 @@
 <section class="hero">
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">ScruplePay · pay.scruple.money · SIP-0002 Ecash + XSL</p>
-      <h1>Self-hosted checkout<br /><em>for Scruple cash.</em></h1>
+      <p class="eyebrow">ScruplePay · Direct Business Payments</p>
+      <h1>Accept Scruple<br /><em>with zero fees.</em></h1>
       <p class="lede">
-        ScruplePay is the open-source payment processor and hosted checkout server for
-        <strong>Scruple (XSL / ℈)</strong>, with <strong>SIP-0002 post-quantum ecash
-        (<code>scruple-mint</code>) as the default payment rail</strong> alongside watch-only cold
-        wallets and optional 2FA-guarded HD hot wallets—zero fees, instant finality, one pure-Rust binary.
+        ScruplePay gives your business a clean checkout for <strong>Scruple (℈)</strong> payments
+        online, by invoice, or at the counter—with <strong>0% processing fees</strong>, instant
+        confirmation, and zero chargebacks. Money goes straight to you, with no middleman in between.
       </p>
       <div class="hero-actions">
-        <a class="btn" href="#deploy">Deploy with Docker <span class="arr">↓</span></a>
-        <a class="btn btn-ghost" href="#checkout-demo">Try checkout demo</a>
-        <a class="btn btn-ghost" href="/docs/">Documentation <span class="arr">→</span></a>
+        <a class="btn" href="#deploy">Get started <span class="arr">↓</span></a>
+        <a class="btn btn-ghost" href="#checkout-demo">Try live checkout</a>
+        <a class="btn btn-ghost" href="/docs/">Setup guide <span class="arr">→</span></a>
       </div>
       <div class="hero-meta mono">
-        <span>SIP-0002 Ecash Default</span>
-        <span>Rust + Svelte 5</span>
-        <span>SQLite WAL</span>
-        <span>scruple v0.0.2</span>
-        <span>MIT License</span>
+        <span>0% Processing Fees</span>
+        <span>Instant Settlement</span>
+        <span>No Chargebacks</span>
+        <span>Online &amp; In-Person</span>
+        <span>Free &amp; Open Source</span>
       </div>
     </div>
 
@@ -221,8 +211,8 @@
 <section class="section" id="features">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <span class="num">01 / OVERVIEW</span>
-      <h2>Payment infrastructure<br /><em>you actually own.</em></h2>
+      <span class="num">01 / WHY SCRUPLEPAY</span>
+      <h2>A checkout built<br /><em>for your bottom line.</em></h2>
     </div>
 
     <div class="cards" data-reveal>
@@ -237,33 +227,29 @@
 
     <div class="split basics-split" data-reveal>
       <div class="prose">
-        <p class="lede">Post-quantum SIP-0002 ecash meets unmodified SQIsign UTXOs.</p>
+        <p class="lede">Simple for your customers. Complete control for your business.</p>
         <p>
-          <strong>SIP-0002 v1.1 ecash</strong> (<code>scruple-mint</code>) is 100% pure Rust and
-          100% post-quantum—<strong>not Cashu</strong>. Notes hold arbitrary grain amounts inside
-          BLAKE3 Merkle commitments, spend via <strong>Winterfell FRI STARK proofs</strong>, and
-          settle instantly on receipt once verified against <code>&gt;= M</code> NIST FIPS-204
-          <strong>ML-DSA-65</strong> BFT guardian signatures, enabling micro-payments down to
-          <code>2 grains</code>.
+          You don't need to know anything about blockchains or digital currencies to accept Scruple.
+          ScruplePay handles the checkout screen, verifies every payment automatically, and tells
+          you the exact second an order is paid and ready to hand over or ship.
         </p>
         <p>
-          On Layer 1, Scruple uses supersingular isogeny signatures (<strong>SQIsign Round-3 Level 1</strong>)
-          with zero node wallet RPCs. ScruplePay talks exclusively to unmodified
-          <code>scruple node v0.0.2 --txindex</code> over authenticated HTTP/1.1 JSON-RPC, while
-          keeping all accounting exact in integer <code>grains</code> (<code>1 XSL = 100,000,000 grains</code>)
-          across both rails in one single binary.
+          By default, stores accept <strong>Instant Digital Cash</strong> so everyday sales clear
+          immediately—even for small counter purchases or digital goods—with no awkward waiting.
+          For larger orders or long-term savings, you can also accept <strong>Direct Transfers</strong>
+          straight into an offline vault that only you control.
         </p>
       </div>
 
       <aside class="definition">
         <p class="word">scru·ple·pay</p>
-        <p class="mono pos">dual-rail processor · SIP-0002 + L1</p>
+        <p class="mono pos">merchant checkout · direct payments</p>
         <ol>
-          <li>Instant <strong>SIP-0002 ecash</strong> checkout via allowlisted <code>scruple-mint</code> federations, with built-in receive, 2FA send/melt, and 4-input consolidation.</li>
-          <li>Watch-only cold L1 checkout via offline address pools or native <code>v2</code> multisig vaults, plus optional BIP-39 HD hot wallets.</li>
-          <li>Multi-user RBAC admin console with RFC 6238 TOTP 2FA, scoped API keys, HMAC webhooks, and read-only MCP tools.</li>
+          <li><strong>Clean customer checkout</strong> — Every order gets a mobile-friendly page with a scannable QR code and live confirmation.</li>
+          <li><strong>Straight to your wallet</strong> — No payment processor holds your balance, delays your payouts, or takes a 3% cut.</li>
+          <li><strong>Built for real businesses</strong> — Manage multiple stores, staff roles, two-factor payout locks, and online orders in one place.</li>
         </ol>
-        <p class="mono foot">1 ℈ = 100,000,000 grains · Ecash ≥ 2 gr · L1 dust 5,000 gr</p>
+        <p class="mono foot">0% fees · Instant &amp; direct payouts · Free &amp; open source</p>
       </aside>
     </div>
   </div>
@@ -272,19 +258,17 @@
 <section class="section dark" id="checkout-demo">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <span class="num">02 / HOSTED CHECKOUT</span>
-      <h2>Scan, pay, redirect.<br /><em>Watch an invoice settle live.</em></h2>
+      <span class="num">02 / LIVE PREVIEW</span>
+      <h2>Scan, pay, done.<br /><em>See what your customers see.</em></h2>
     </div>
 
     <div class="demo-intro" data-reveal>
       <p class="lede">
-        Every invoice gets a clean hosted page at <code>/i/:id</code> defaulting to
-        <strong>Ecash (Instant)</strong> with a <code>scruple-ecash:…</code> QR code, copyable
-        <code>scruple-cash send</code> helper, and <code>scashA…</code> redemption box—plus an
-        instant tab switch to <strong>On-Chain XSL</strong> with live SSE updates. Simulate both
-        rails below.
+        Every invoice gets a clean hosted page that updates automatically the moment your customer
+        pays—then sends them right back to your thank-you page. Try a sample order below and watch
+        both the customer view and your store dashboard update live.
       </p>
-      <p class="mono demo-note">Interactive simulation · No node or mint required</p>
+      <p class="mono demo-note">Interactive preview · Click "Simulate payment" below</p>
     </div>
 
     <div data-reveal>
@@ -295,11 +279,11 @@
 
 <div class="deep-banner">
   <div class="container deep-inner">
-    <p class="mono deep-label">Need the full contract?</p>
+    <p class="mono deep-label">Working with a web developer?</p>
     <p class="deep-text">
-      Explore every endpoint in the <a class="text-link" href="/api/">REST API &amp; MCP reference</a>,
-      walk through the <a class="text-link" href="/docs/">self-hosting documentation</a>, or inspect
-      the <a class="text-link" href="/architecture/">system architecture spec</a>.
+      Send them our <a class="text-link" href="/docs/">Setup Guide</a> and
+      <a class="text-link" href="/api/">Developer API Reference</a> to connect ScruplePay to your
+      online store, or review the <a class="text-link" href="/architecture/">technical architecture</a>.
     </p>
   </div>
 </div>
@@ -307,15 +291,15 @@
 <section class="section" id="wallets">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <span class="num">03 / PAYMENT RAILS &amp; CUSTODY</span>
-      <h2>Ecash by default.<br /><em>Three L1 custody modes.</em></h2>
+      <span class="num">03 / PAYOUTS &amp; STORAGE</span>
+      <h2>Your money,<br /><em>stored your way.</em></h2>
     </div>
 
     <div class="compare-intro" data-reveal>
       <p class="lede">
-        New stores default to <strong>SIP-0002 ecash</strong> (<code>default_payment_method = "ecash"</code>)
-        and can run ecash-only, on-chain-only, or dual-rail with watch-only address pools, native
-        <code>v2</code> M-of-N multisig vaults, or a 2FA-guarded HD hot wallet.
+        Choose the setup that fits how your business handles cash. Most stores start with
+        <strong>Instant Digital Cash</strong> for fast checkouts, and pair it with an offline
+        savings vault whenever they want to move larger balances into long-term storage.
       </p>
     </div>
 
@@ -323,21 +307,21 @@
       <table class="compare-table">
         <thead>
           <tr>
-            <th>Capability</th>
-            <th class="col-rec">SIP-0002 Ecash (Default)</th>
-            <th>address_pool (Cold L1)</th>
-            <th>static_address / v2 Vault</th>
-            <th>hot_wallet (Optional HD)</th>
+            <th>What Matters</th>
+            <th class="col-rec">Instant Digital Cash (Default)</th>
+            <th>Offline Savings Vault</th>
+            <th>Shared Company Treasury</th>
+            <th>Built-in Store Wallet</th>
           </tr>
         </thead>
         <tbody>
           {#each walletComparison as row}
             <tr>
               <td><strong>{row.property}</strong></td>
-              <td class="col-rec" class:good={row.highlight}>{row.ecash}</td>
-              <td>{row.pool}</td>
-              <td>{row.staticAddr}</td>
-              <td>{row.hot}</td>
+              <td class="col-rec" class:good={row.highlight}>{row.instant}</td>
+              <td>{row.vault}</td>
+              <td>{row.treasury}</td>
+              <td>{row.builtin}</td>
             </tr>
           {/each}
         </tbody>
@@ -346,81 +330,74 @@
 
     <div class="vs-cards vs-cards-4" data-reveal>
       <article class="vs-card vs-card-featured">
-        <p class="mono vs-tag">Default Rail · SIP-0002 v1.1</p>
-        <h3>Built-In Ecash Wallet (<code>scashA…</code>)</h3>
+        <p class="mono vs-tag">Default · Fast Everyday Sales</p>
+        <h3>Instant Digital Cash</h3>
         <p>
-          Join explicitly allowlisted <code>scruple-mint</code> BFT federations (single URL or
-          multi-guardian failover), inspect <code>/v1/reserves</code> health, enforce configurable
-          <code>10,000 XSL</code> soft caps, issue 2FA-gated <code>scashA…</code> sends or L1 melts,
-          consolidate fragmented notes (<code>MAX_SWAP_INPUTS = 4</code>), and migrate retired trees—even
-          without an on-chain wallet configured.
+          Designed for smooth, instant checkouts where customers never wait around for a screen to
+          confirm. Works for everything from small tips and coffee orders to full retail purchases,
+          and lets you withdraw to long-term savings whenever you choose.
         </p>
       </article>
       <article class="vs-card">
-        <p class="mono vs-tag">On-Chain 01 · Cold Watch-Only</p>
-        <h3>Address Pool (<code>xsl1p…</code>)</h3>
+        <p class="mono vs-tag">Option 01 · Maximum Security</p>
+        <h3>Offline Savings Vault</h3>
         <p>
-          Pre-generate receiving addresses offline with <code>scruple wallet new</code> and paste
-          them into the store pool. ScruplePay checks every Bech32m checksum and active network
-          prefix, rejects already-seen addresses via node RPC <code>seen_addresses</code>, assigns
-          one unique address per invoice, and alerts when inventory hits <code>low_pool_threshold</code>.
+          Keep your business funds completely offline. Your ScruplePay server only generates fresh
+          payment codes and watches for incoming funds—it never holds the keys to spend your money,
+          giving you bank-vault peace of mind.
         </p>
       </article>
       <article class="vs-card">
-        <p class="mono vs-tag">On-Chain 02 · Treasury Vault</p>
-        <h3>Static &amp; Native <code>v2</code> Multisig (<code>xsl1z…</code>)</h3>
+        <p class="mono vs-tag">Option 02 · Partnerships &amp; Teams</p>
+        <h3>Shared Company Treasury</h3>
         <p>
-          Route customer payments (or ecash melts) straight to a single cold address or canonical
-          M-of-N SQIsign multisig vault with zero keys on the server. To prevent ambiguous
-          attribution, concurrent active invoices sharing an identical <code>amount_grains</code>
-          return <code>409 STATIC_ADDRESS_AMOUNT_CONFLICT</code>.
+          Send customer payments straight into a joint company vault that requires sign-off from
+          multiple partners or executives before funds can move. Ideal for high-value invoices and
+          shared business accounts.
         </p>
       </article>
       <article class="vs-card">
-        <p class="mono vs-tag">On-Chain 03 · Auto-Derivation + Send</p>
-        <h3>Encrypted HD Hot Wallet + 2FA</h3>
+        <p class="mono vs-tag">Option 03 · All-in-One Convenience</p>
+        <h3>Built-in Store Wallet</h3>
         <p>
-          Create or import a 24-word BIP-39 Scruple seed (<code>BLAKE3("scruple-hd-v1" || seed || idx)</code>)
-          with automatic even/odd receive &amp; change gap scans. Only the 64-byte master seed is
-          stored (AES-256-GCM); signing keys are derived into <code>zeroize</code> memory and every
-          Send / Send Max sweep requires store owner access plus a live 6-digit TOTP code.
+          Prefer an effortless, all-in-one setup? Turn on the built-in store wallet for automatic
+          payment tracking and direct supplier payouts or refunds right from your dashboard—always
+          protected by two-factor authentication.
         </p>
       </article>
     </div>
   </div>
 </section>
 
-<section class="section alt" id="developers">
+<section class="section alt" id="workflows">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <span class="num">04 / DEVELOPERS &amp; AGENTS</span>
-      <h2>REST API, webhooks,<br /><em>and native MCP.</em></h2>
+      <span class="num">04 / FITS YOUR BUSINESS</span>
+      <h2>Sell online, in person,<br /><em>or by invoice.</em></h2>
     </div>
 
     <div class="dev-grid" data-reveal>
       <div class="dev-copy">
         <p class="lede">
-          Integrate Scruple into any storefront, billing pipeline, or autonomous agent in minutes.
+          Start accepting payments with zero coding—and plug into your online store whenever you're ready.
         </p>
         <p>
-          Mint store-scoped Bearer keys (<code>sp_…</code>) with fine-grained permissions:
-          <code>store:read</code>, <code>invoices:read</code>, <code>invoices:write</code>,
-          <code>webhooks:manage</code>, and <code>mcp:access</code>. Every ScruplePay server ships
-          its own OpenAPI 3.1 schema at <code>/api/v1/openapi.json</code> and interactive docs at
-          <code>/api/docs</code>.
+          Use the built-in dashboard to create payment links for clients, ring up customers at the
+          counter, or manage multiple store locations. When you want your website to create checkouts
+          automatically, our developer tools make integration straightforward.
         </p>
 
         <div class="mcp-box">
           <div class="mcp-head">
-            <span class="mono">Native MCP tools · POST /mcp</span>
-            <a class="mono text-link" href="/api/#mcp-server">Full schema →</a>
+            <span class="mono">Included out of the box</span>
+            <a class="mono text-link" href="/api/">Developer docs →</a>
           </div>
           <div class="mcp-list">
-            {#each mcpTools as tool}
+            {#each businessCapabilities as cap}
               <div class="mcp-row">
-                <code>{tool.name}</code>
-                <span class="scope mono">{tool.scope}</span>
-                <span class="mcp-desc">{tool.purpose}</span>
+                <code>{cap.name}</code>
+                <span class="scope mono">{cap.badge}</span>
+                <span class="mcp-desc">{cap.purpose}</span>
               </div>
             {/each}
           </div>
@@ -435,8 +412,8 @@
 <section class="section" id="security">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <span class="num">05 / ARCHITECTURE &amp; SECURITY</span>
-      <h2>Defense in depth,<br /><em>clean boundaries.</em></h2>
+      <span class="num">05 / SAFETY &amp; PROTECTION</span>
+      <h2>Built to protect<br /><em>your revenue.</em></h2>
     </div>
 
     <div class="ledger-grid" data-reveal>
@@ -456,45 +433,44 @@
 <section class="section alt" id="deploy">
   <div class="container">
     <div class="sec-head" data-reveal>
-      <span class="num">06 / SELF-HOSTING</span>
-      <h2>One command to deploy.<br /><em>Zero external databases.</em></h2>
+      <span class="num">06 / GET STARTED</span>
+      <h2>Up and running<br /><em>in minutes.</em></h2>
     </div>
 
     <div class="run-grid" data-reveal>
       <div class="run-copy">
         <p class="lede">
-          Run the bundled Docker Compose stack with an embedded validating Scruple node, wire in
-          <code>SCRUPLE_MINT_URL</code> / <code>SCRUPLE_MINT_URLS</code> for SIP-0002 ecash, or
-          point ScruplePay at your existing <code>scruple node --txindex</code>.
+          ScruplePay is free, open-source software that runs on your own small cloud server—no
+          merchant applications, no monthly SaaS markups, and no percentage cuts.
         </p>
 
         <aside class="receipt">
-          <div class="stamp" aria-hidden="true">Zero fees · MIT</div>
-          <p class="mono receipt-head">Default production topology</p>
+          <div class="stamp" aria-hidden="true">0% Fees · Free</div>
+          <p class="mono receipt-head">At a glance for business owners</p>
           <dl>
-            <div><dt class="mono">Checkout &amp; API</dt><dd>127.0.0.1:8080 -&gt; Caddy / Nginx TLS</dd></div>
-            <div><dt class="mono">Ecash Mints</dt><dd>SCRUPLE_MINT_URL(S) -&gt; scruple-mint BFT</dd></div>
-            <div><dt class="mono">Node P2P</dt><dd>18333 (mainnet) / 28333 (testnet)</dd></div>
-            <div><dt class="mono">Node RPC</dt><dd>18332 internal Docker bridge only</dd></div>
-            <div><dt class="mono">Persistence</dt><dd>SQLite WAL + ecash/*/wallet.json + .master_key</dd></div>
-            <div><dt class="mono">Upstream Node</dt><dd>scruple v0.0.2 (unmodified)</dd></div>
+            <div><dt class="mono">Software Cost</dt><dd>Free &amp; open source (MIT)</dd></div>
+            <div><dt class="mono">Processing Fee</dt><dd>0% — keep 100% of sales</dd></div>
+            <div><dt class="mono">Server Hosting</dt><dd>~$5–$10/mo standard cloud server</dd></div>
+            <div><dt class="mono">Setup Time</dt><dd>~10 minutes via browser wizard</dd></div>
+            <div><dt class="mono">Coding Needed</dt><dd>None for links &amp; counter sales</dd></div>
+            <div><dt class="mono">Backup</dt><dd>Simple 24-word recovery phrase</dd></div>
           </dl>
           <p class="receipt-foot">
-            Session cookies automatically enable <code>Secure</code> whenever
-            <code>SCRUPLEPAY_PUBLIC_URL</code> starts with <code>https://</code>.
+            Use your own business domain like <code>pay.yourstore.com</code> with automatic HTTPS security.
           </p>
         </aside>
 
         <ul class="reqs">
-          <li><span class="mono">Bootstrap</span> First visit to <code>/</code> creates admin, initial store &amp; optional mint join</li>
-          <li><span class="mono">Security</span> Enable RFC 6238 TOTP 2FA under <code>/admin/security</code> for sends &amp; melts</li>
-          <li><span class="mono">Backups</span> Back up <code>.master_key</code> + offline 24-word phrases (ecash &amp; hot wallet)</li>
-          <li><span class="mono">RBAC</span> Global <code>admin</code>/<code>user</code> + store <code>owner</code>/<code>manager</code>/<code>viewer</code></li>
+          <li><span class="mono">Step 01</span> Start ScruplePay on your server (or share the setup guide with your IT person)</li>
+          <li><span class="mono">Step 02</span> Open your browser to create your owner login and name your store</li>
+          <li><span class="mono">Step 03</span> Write down your 24-word backup phrase and turn on two-factor login</li>
+          <li><span class="mono">Step 04</span> Create your first payment link or connect your online checkout</li>
         </ul>
 
         <p class="small">
-          Read the full <a class="text-link" href="/docs/">deployment &amp; operator documentation</a>
-          or inspect the <a class="text-link" href="https://github.com/scruple-money/scruple-pay" target="_blank" rel="noopener noreferrer">GitHub repository</a>.
+          Need step-by-step instructions for your IT team? Read the
+          <a class="text-link" href="/docs/">Setup Guide</a> or view the
+          <a class="text-link" href="https://github.com/scruple-money/scruple-pay" target="_blank" rel="noopener noreferrer">open-source project on GitHub</a>.
         </p>
       </div>
 
@@ -507,16 +483,16 @@
   <div class="container cta-inner" data-reveal>
     <span class="cta-glyph" aria-hidden="true">℈</span>
     <div>
-      <p class="eyebrow">Ready to accept Scruple?</p>
-      <h2>Self-host ScruplePay in minutes.</h2>
+      <p class="eyebrow">Ready to keep 100% of every sale?</p>
+      <h2>Start accepting Scruple today.</h2>
       <p class="lede">
-        Deploy with Docker Compose, browse the complete operator documentation, or wire up the REST
-        API and native MCP server.
+        Launch your own checkout in minutes, walk through our setup guide, or share the API docs
+        with whoever builds your website.
       </p>
       <div class="cta-actions">
-        <a class="btn" href="/docs/">Read documentation <span class="arr">→</span></a>
-        <a class="btn btn-ghost" href="/api/">API &amp; MCP reference</a>
-        <a class="btn btn-ghost" href="/architecture/">Architecture spec</a>
+        <a class="btn" href="/docs/">Read setup guide <span class="arr">→</span></a>
+        <a class="btn btn-ghost" href="#checkout-demo">Try checkout demo</a>
+        <a class="btn btn-ghost" href="/api/">Developer API</a>
         <a class="btn btn-ghost" href="https://github.com/scruple-money/scruple-pay" target="_blank" rel="noopener noreferrer">GitHub <span class="arr">↗</span></a>
       </div>
     </div>
@@ -730,24 +706,6 @@
     color: var(--ink);
   }
 
-  .hero-copy .lede code,
-  .prose code,
-  .dev-copy code,
-  .vs-card code,
-  .compare-intro code,
-  .demo-intro code {
-    font-family: var(--mono);
-    font-size: 0.84em;
-    color: var(--rust-deep);
-    background: rgba(168, 58, 30, 0.08);
-    padding: 0.06em 0.28em;
-  }
-
-  .dark .demo-intro code {
-    color: var(--paper-hi);
-    background: rgba(243, 239, 228, 0.14);
-  }
-
   .definition {
     border: 1px solid var(--line-strong);
     background: var(--paper-hi);
@@ -781,12 +739,6 @@
     font-family: var(--mono);
     color: var(--rust);
     font-size: 0.85em;
-  }
-
-  .definition code {
-    font-family: var(--mono);
-    font-size: 0.84em;
-    color: var(--rust-deep);
   }
 
   .definition .foot {
@@ -976,10 +928,10 @@
 
   .mcp-row {
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: 7.4rem auto minmax(0, 1fr);
     gap: 0.4rem 0.75rem;
     align-items: baseline;
-    padding: 0.62rem 0.95rem;
+    padding: 0.65rem 0.95rem;
     border-bottom: 1px solid var(--line);
     font-size: 0.84rem;
   }
@@ -989,7 +941,8 @@
   }
 
   .mcp-row code {
-    font-size: 0.72rem;
+    font-family: var(--serif);
+    font-size: 0.94rem;
     color: var(--ink);
     background: none;
     padding: 0;
@@ -1001,15 +954,16 @@
     color: var(--olive);
     border: 1px solid rgba(89, 97, 63, 0.35);
     background: rgba(120, 164, 123, 0.12);
-    padding: 0.14rem 0.38rem;
-    text-transform: none;
-    letter-spacing: 0.04em;
+    padding: 0.14rem 0.42rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
   }
 
   .mcp-desc {
     color: var(--muted);
-    font-size: 0.82rem;
-    line-height: 1.35;
+    font-size: 0.84rem;
+    line-height: 1.38;
   }
 
   .ledger-grid {
@@ -1109,9 +1063,7 @@
     line-height: 1.5;
   }
 
-  .receipt-foot code,
-  .reqs code,
-  .run-copy .lede code {
+  .receipt-foot code {
     font-family: var(--mono);
     font-size: 0.82em;
     color: var(--rust-deep);
@@ -1133,7 +1085,7 @@
 
   .reqs .mono {
     display: inline-block;
-    min-width: 6.2rem;
+    min-width: 5.5rem;
     color: var(--rust);
   }
 

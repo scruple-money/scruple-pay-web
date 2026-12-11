@@ -7,13 +7,13 @@
     '@graph': [
       {
         '@type': 'TechArticle',
-        headline: 'ScruplePay Architecture & Security Specification',
+        headline: 'ScruplePay Technical Architecture & Security Specification',
         version: '0.1.0',
         url: 'https://pay.scruple.money/architecture/',
         inLanguage: 'en',
         author: { '@type': 'Organization', name: 'Scruple', url: 'https://scruple.money/' },
         description:
-          'Technical architecture specification for ScruplePay: SIP-0002 post-quantum ecash (Winterfell STARKs + ML-DSA-65 BFT federations), unmodified Scruple node JSON-RPC integration, SQIsign HD key derivation, SQLite WAL schema, dual-rail invoice FSM, and SSRF-hardened webhooks and mint clients.'
+          'Deep technical architecture and security specification for engineers auditing or extending ScruplePay.'
       },
       {
         '@type': 'BreadcrumbList',
@@ -29,8 +29,8 @@
 </script>
 
 <SeoHead
-  title="Architecture Specification — ScruplePay (pay.scruple.money)"
-  description="Deep technical specification of ScruplePay: SIP-0002 v1.1 post-quantum ecash (scruple-mint), Scruple node RPC wire format, deterministic SQIsign HD derivation, SQLite WAL schema, dual-rail invoice state machine, and security boundaries."
+  title="Technical Architecture — ScruplePay (pay.scruple.money)"
+  description="Under-the-hood engineering and security specification for developers and security auditors reviewing ScruplePay."
   path="/architecture/"
   type="article"
   jsonLd={archJsonLd}
@@ -39,18 +39,18 @@
 <article>
   <header class="spec-head">
     <div class="container">
-      <p class="eyebrow">ScruplePay · System Specification</p>
-      <h1>Architecture &amp;<br /><em>security spec.</em></h1>
+      <p class="eyebrow">ScruplePay · For Engineers &amp; Security Auditors</p>
+      <h1>Technical<br /><em>architecture.</em></h1>
       <p class="lede">
-        The internal engineering blueprint of ScruplePay: SIP-0002 v1.1 post-quantum ecash
-        federations, unmodified upstream RPC integration, deterministic SQIsign HD signing, SQLite
-        WAL schema, dual-rail invoice transitions, and defense-in-depth security invariants.
+        Want to see how ScruplePay works under the hood? This reference documents the internal
+        system design, storage layout, payment protocols, and security boundaries for engineers and
+        security reviewers.
       </p>
       <div class="meta-row">
-        <span class="mono">SIP-0002 v1.1 + L1</span>
-        <span class="mono">Rust + SQLite WAL</span>
+        <span class="mono">Engineering Reference</span>
+        <span class="mono">v0.1.0</span>
         <a class="mono link" href="/architecture.md">Download Markdown ↓</a>
-        <a class="mono link" href="/docs/">Operator Docs →</a>
+        <a class="mono link" href="/docs/">Setup Guide →</a>
         <button class="mono link no-print" type="button" onclick={() => window.print()}>Print ↓</button>
       </div>
     </div>

@@ -30,7 +30,7 @@
 
     <text class="ring-text">
       <textPath href="#pay-ring-path" startOffset="2%">
-        SCRUPLEPAY · SIP-0002 ECASH · ZERO FEES · SELF-HOSTED ·
+        SCRUPLEPAY · ZERO FEES · INSTANT CHECKOUT · NO MIDDLEMEN ·
       </textPath>
     </text>
 
@@ -43,7 +43,7 @@
     </g>
 
     <line x1="300" y1="438" x2="300" y2="454" stroke="var(--rust)" stroke-width="1" />
-    <text x="300" y="472" text-anchor="middle" class="small-caps">ECASH · 0-CONF · MCP</text>
+    <text x="300" y="472" text-anchor="middle" class="small-caps">0% FEES · INSTANT · DIRECT</text>
 
     <g stroke="var(--ink)" stroke-opacity="0.22" stroke-width="0.7">
       <line x1="300" y1="16" x2="300" y2="44" />

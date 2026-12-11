@@ -1,80 +1,78 @@
 <script>
-  const stackLayers = [
-    { name: 'SIP-0002 Ecash', weight: 20, color: '#a83a1e', note: 'Winterfell STARKs, ML-DSA-65, encrypted wallets' },
-    { name: 'Axum HTTP', weight: 18, color: '#17140d', note: 'REST /api/v1, Checkout, SSE, MCP, Svelte 5' },
-    { name: 'Core Engine', weight: 18, color: '#59613f', note: 'Dual-rail FSM, SQIsign HD, 2FA TOTP' },
-    { name: 'SQLite WAL', weight: 15, color: '#78a47b', note: '20 tables + AES-256-GCM secrets' },
-    { name: 'Watcher', weight: 15, color: '#a8863a', note: 'address_history, dsproofs & melt polling' },
-    { name: 'Webhooks', weight: 14, color: '#3d392c', note: 'HMAC-SHA256, SSRF IP-pin, 8 retries' }
+  const paymentFlow = [
+    { name: '1. Create Order', weight: 25, color: '#17140d', note: 'Share a link or show a QR code' },
+    { name: '2. Customer Pays', weight: 25, color: '#a83a1e', note: 'Scans from any Scruple wallet' },
+    { name: '3. Auto-Verified', weight: 25, color: '#a8863a', note: 'Checked for full, valid payment' },
+    { name: '4. Straight to You', weight: 25, color: '#59613f', note: 'Funds land in your wallet · 0% fee' }
   ];
 
   const states = [
     {
-      id: 'new',
-      label: 'new',
+      id: 'ready',
+      label: 'Ready to Pay',
       color: '#3d392c',
-      rule: 'Invoice created (ecash-default, dual-rail, or on-chain-only) with allowlisted mint details and/or L1 address and expiry timer.'
+      rule: 'A checkout link and QR code are active for your customer with a clear countdown timer so pricing stays locked.'
     },
     {
-      id: 'processing',
-      label: 'processing',
+      id: 'confirming',
+      label: 'Confirming',
       color: '#a8863a',
-      rule: 'On-chain received_grains >= min_due seen in mempool; waiting on required_confirmations (or >= 1 conf if dsproof detected).'
+      rule: 'A direct transfer has been spotted and is finishing verification. If anything looks unusual, ScruplePay holds the order until it is 100% confirmed.'
     },
     {
-      id: 'settled',
-      label: 'settled',
+      id: 'paid',
+      label: 'Paid',
       color: '#59613f',
-      rule: 'Terminal success. Instant via SIP-0002 ecash swap-on-receipt (paid_method = "ecash"), or on-chain at 0-conf / required_confirmations.'
+      rule: 'Payment verified in full. Instant digital cash clears immediately; your dashboard updates and your customer is sent back to your thank-you page.'
     },
     {
       id: 'expired',
-      label: 'expired',
+      label: 'Expired',
       color: '#6f6959',
-      rule: 'Deadline elapsed with 0 grains received. Dedicated L1 pool addresses stay monitored 15m for late payments.'
+      rule: 'The customer did not pay before the checkout window closed. No action needed—they can simply start a fresh checkout if they return.'
     },
     {
-      id: 'invalid',
-      label: 'invalid',
+      id: 'attention',
+      label: 'Needs Review',
       color: '#a83a1e',
-      rule: 'Flagged with status_reason: underpaid, paid_after_expiry, or payment_dropped. Post-swap conflicts log checkout_unapplied (409).'
+      rule: 'If a customer pays the wrong amount or sends funds after a link expires, ScruplePay flags it clearly in your dashboard so nothing is ever lost.'
     }
   ];
 
-  let selectedState = $state('settled');
+  let selectedState = $state('paid');
   let activeState = $derived(states.find((s) => s.id === selectedState) ?? states[2]);
 </script>
 
 <div class="anatomy">
   <div class="row-head">
-    <span class="mono">Single-binary runtime</span>
-    <span class="mono total">Rust (Axum 0.8) + SQLite WAL + Svelte 5</span>
+    <span class="mono">How every payment moves</span>
+    <span class="mono total">Direct from customer to business</span>
   </div>
 
-  <div class="bar" role="img" aria-label="ScruplePay single binary architecture layers">
-    {#each stackLayers as layer}
-      <span style="width: {layer.weight}%; background: {layer.color}" title="{layer.name} · {layer.note}"></span>
+  <div class="bar" role="img" aria-label="Four-step ScruplePay payment flow">
+    {#each paymentFlow as step}
+      <span style="width: {step.weight}%; background: {step.color}" title="{step.name} · {step.note}"></span>
     {/each}
   </div>
 
   <div class="legend">
-    {#each stackLayers as layer}
+    {#each paymentFlow as step}
       <div class="cell">
-        <span class="swatch" style="background: {layer.color}"></span>
+        <span class="swatch" style="background: {step.color}"></span>
         <div>
-          <p class="field">{layer.name}</p>
-          <p class="note">{layer.note}</p>
+          <p class="field">{step.name}</p>
+          <p class="note">{step.note}</p>
         </div>
       </div>
     {/each}
   </div>
 
   <div class="row-head state-head">
-    <span class="mono">Invoice state machine</span>
-    <span class="mono total">Atomic SQLite + SSE + Webhook on every transition</span>
+    <span class="mono">Order status guide</span>
+    <span class="mono total">Click a status to see how ScruplePay handles it</span>
   </div>
 
-  <div class="state-rail" role="tablist" aria-label="Invoice states">
+  <div class="state-rail" role="tablist" aria-label="Order statuses">
     {#each states as st}
       <button
         type="button"
@@ -91,14 +89,13 @@
   </div>
 
   <div class="state-detail">
-    <p class="mono state-title">status = "{activeState.label}"</p>
+    <p class="mono state-title">Order status: {activeState.label}</p>
     <p class="state-desc">{activeState.rule}</p>
   </div>
 
   <p class="foot">
-    Talks pure-Rust HTTP/JSON to allowlisted <code>scruple-mint</code> federations (SIP-0002 v1.1)
-    and unmodified HTTP/1.1 JSON-RPC (<code>X-Scruple-Cookie</code> auto-reload) to upstream
-    <code>scruple node v0.0.2 --txindex</code>.
+    Zero middlemen, zero surprise freezes, and clear records for every single order—all on software
+    your business owns.
   </p>
 </div>
 
@@ -143,8 +140,8 @@
 
   .legend {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem 1.1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1.2rem;
     margin-top: 1.1rem;
   }
 
@@ -169,7 +166,7 @@
   }
 
   .note {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--muted);
     line-height: 1.38;
     margin-top: 0.15rem;
@@ -225,13 +222,12 @@
   .state-title {
     color: var(--rust);
     font-size: 0.64rem;
-    text-transform: none;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     margin-bottom: 0.35rem;
   }
 
   .state-desc {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     line-height: 1.5;
     color: var(--ink-2);
   }
@@ -240,19 +236,13 @@
     margin-top: 1.3rem;
     padding-top: 0.95rem;
     border-top: 1px solid var(--line);
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     color: var(--ink-2);
-  }
-
-  code {
-    font-family: var(--mono);
-    font-size: 0.78em;
-    color: var(--rust-deep);
   }
 
   @media (max-width: 620px) {
     .legend {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr;
     }
   }
 </style>

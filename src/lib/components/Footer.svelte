@@ -6,54 +6,54 @@
           <img class="footer-logo" src="/scruple-logo-dark.svg" alt="Scruple" width="215" height="60" />
           <span class="footer-pay-pill mono">Pay</span>
         </div>
-        <p class="mono tag">SIP-0002 Ecash · On-Chain XSL · Rust + Svelte 5</p>
+        <p class="mono tag">0% Processing Fees · Instant Payments · Your Store</p>
         <p class="blurb">
-          Open-source payment processor and hosted checkout server for Scruple (XSL / ℈). Instant
-          post-quantum SIP-0002 ecash by default, full cold &amp; hot on-chain wallets, zero fees.
+          Free, open-source checkout software for accepting Scruple payments online or in person.
+          Keep 100% of every sale, get paid instantly, and stay in complete control of your money.
         </p>
       </div>
 
       <div class="cols">
         <div>
-          <p class="mono head">Product</p>
-          <a href="/#features">Overview &amp; pillars</a>
-          <a href="/#checkout-demo">Interactive checkout</a>
-          <a href="/#wallets">Ecash &amp; wallet modes</a>
-          <a href="/#security">Security model</a>
-          <a href="/#deploy">Docker quickstart</a>
+          <p class="mono head">For Businesses</p>
+          <a href="/#features">Why ScruplePay</a>
+          <a href="/#checkout-demo">Interactive checkout demo</a>
+          <a href="/#wallets">Payout &amp; wallet options</a>
+          <a href="/#workflows">Online &amp; in-person sales</a>
+          <a href="/#security">Safety &amp; protection</a>
+          <a href="/#deploy">Get started</a>
         </div>
         <div>
-          <p class="mono head">Documentation</p>
-          <a href="/docs/">Complete guide</a>
-          <a href="/docs/#sip-0002-ecash-wallet-default-payment-method">SIP-0002 ecash setup</a>
-          <a href="/docs/#on-chain-xsl-wallet-modes">On-chain wallet modes</a>
-          <a href="/docs/#two-factor-authentication-totp-2fa">TOTP 2FA guide</a>
-          <a href="/docs/#signed-webhooks-hmac-sha256">Webhooks &amp; SSRF</a>
-          <a href="/docs/#environment-configuration">Configuration</a>
+          <p class="mono head">Setup &amp; Guides</p>
+          <a href="/docs/">Setup guide</a>
+          <a href="/docs/#sip-0002-ecash-wallet-default-payment-method">Instant payment setup</a>
+          <a href="/docs/#on-chain-xsl-wallet-modes">Vault &amp; wallet options</a>
+          <a href="/docs/#two-factor-authentication-totp-2fa">Two-factor security</a>
+          <a href="/docs/#environment-configuration">Server settings</a>
         </div>
         <div>
-          <p class="mono head">Developers</p>
-          <a href="/api/">REST API reference</a>
-          <a href="/api/#mcp-server">MCP server (/mcp)</a>
-          <a href="/architecture/">Architecture spec</a>
-          <a href="https://github.com/scruple-money/scruple-pay" target="_blank" rel="noopener noreferrer">Source code <span class="arr">↗</span></a>
+          <p class="mono head">For Developers</p>
+          <a href="/api/">API &amp; webhooks reference</a>
+          <a href="/api/#mcp-server">Automation &amp; AI tools</a>
+          <a href="/architecture/">Technical architecture</a>
+          <a href="https://github.com/scruple-money/scruple-pay" target="_blank" rel="noopener noreferrer">Open-source code <span class="arr">↗</span></a>
           <a href="https://github.com/scruple-money/scruple-pay/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security policy <span class="arr">↗</span></a>
         </div>
         <div>
-          <p class="mono head">Scruple Ecosystem</p>
-          <a href="https://scruple.money" target="_blank" rel="noopener noreferrer">scruple.money <span class="arr">↗</span></a>
-          <a href="https://explorer.scruple.money" target="_blank" rel="noopener noreferrer">Block explorer <span class="arr">↗</span></a>
-          <a href="https://docs.scruple.money" target="_blank" rel="noopener noreferrer">Protocol docs <span class="arr">↗</span></a>
+          <p class="mono head">Scruple Network</p>
+          <a href="https://scruple.money" target="_blank" rel="noopener noreferrer">What is Scruple? <span class="arr">↗</span></a>
+          <a href="https://explorer.scruple.money" target="_blank" rel="noopener noreferrer">Payment explorer <span class="arr">↗</span></a>
+          <a href="https://docs.scruple.money" target="_blank" rel="noopener noreferrer">Help &amp; docs <span class="arr">↗</span></a>
           <a href="https://talk.scruple.money" target="_blank" rel="noopener noreferrer">Community forum <span class="arr">↗</span></a>
           <p class="stat">ScruplePay v0.1.0</p>
-          <p class="stat">MIT licensed · Rust</p>
+          <p class="stat">Free &amp; open source (MIT)</p>
         </div>
       </div>
     </div>
 
     <div class="bottom">
-      <p>© 2026 Scruple. Open-source MIT software — self-host responsibly.</p>
-      <p class="mono">pay.scruple.money · Processor in Rust · Site in Svelte</p>
+      <p>© 2026 Scruple. Free, open-source payment software for businesses.</p>
+      <p class="mono">pay.scruple.money · Direct Scruple Payments</p>
     </div>
   </div>
 </footer>

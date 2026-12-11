@@ -7,9 +7,9 @@
     description,
     path = '/',
     image = '/og-image.png',
-    imageAlt = 'ScruplePay (pay.scruple.money) — Self-hosted payment processor and hosted checkout for Scruple (XSL / ℈) with SIP-0002 post-quantum ecash and on-chain XSL.',
+    imageAlt = 'ScruplePay (pay.scruple.money) — Accept Scruple payments online or in person with 0% processing fees, instant settlement, and no chargebacks.',
     type = 'website',
-    keywords = 'ScruplePay, Scruple, XSL, SIP-0002, ecash, scruple-mint, Winterfell STARK, ML-DSA-65, payment processor, self-hosted crypto checkout, non-custodial, SQIsign, watch-only wallet, TOTP 2FA, webhooks, MCP server, Rust, Svelte',
+    keywords = 'ScruplePay, Scruple, accept Scruple payments, zero fee payment processor, merchant checkout, instant digital payments, no chargebacks, direct payments, online store checkout, payment links',
     jsonLd = null
   } = $props();
 

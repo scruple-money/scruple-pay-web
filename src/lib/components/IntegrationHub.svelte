@@ -1,119 +1,73 @@
 <script>
   const tabs = [
     {
-      id: 'rest',
-      label: 'REST API',
-      title: 'merchant api · POST /api/v1/stores/:id/invoices',
-      caption: 'Invoices default to SIP-0002 ecash (dual-rail when on-chain is also configured). Pass amount_xsl or amount_grains (>= 2 gr for ecash-only, >= 5,000 gr for on-chain).',
-      code: `# Create an ecash-default invoice (dual-rail when both ecash & on-chain are ready)
-curl -sS -X POST "https://pay.example.com/api/v1/stores/\${STORE_ID}/invoices" \\
-  -H "Authorization: Bearer sp_your_api_key_here" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "amount_xsl": "2.5",
-    "order_id": "ORD-1042",
-    "description": "Mechanical Keyboard",
-    "payment_methods": ["ecash", "onchain"],
-    "default_payment_method": "ecash",
-    "expiry_secs": 900,
-    "redirect_url": "https://shop.example.com/orders/ORD-1042/thanks"
-  }'
+      id: 'links',
+      label: 'Payment Links',
+      title: 'no code · create & share in seconds',
+      caption: 'Perfect for service businesses, invoices, and in-person counter sales—no developer needed.',
+      code: `1. Open your ScruplePay dashboard -> New Invoice
+2. Enter the order amount and description (e.g. "Invoice #209")
+3. Copy the checkout link or display the QR code at the register
+4. Your customer scans & pays in seconds
+5. Dashboard updates to "Paid" — ready to deliver or ship!
 
-# Inspect live status, paid_method ("ecash" | "onchain") & payments
-curl -sS "https://pay.example.com/api/v1/stores/\${STORE_ID}/invoices/\${INVOICE_ID}" \\
-  -H "Authorization: Bearer sp_your_api_key_here"`
+Example checkout link:
+https://pay.yourstore.com/i/inv_209`
     },
     {
-      id: 'ecash',
-      label: 'Ecash Checkout',
-      title: 'public api · POST /api/v1/checkout/:id/ecash',
-      caption: 'Submit a customer scashA... SIP-0002 bearer token directly (10 req/min/IP, no API key). Pre-checked via /v1/checkstate, swapped with STARK proof, verified via ML-DSA-65 quorum.',
-      code: `# 1. Customer creates a bearer token for the allowlisted federation
-scruple-cash send \\
-  --fed-id \${FEDERATION_ID} \\
-  --amount 250000000 \\
-  --memo \${INVOICE_ID}
+      id: 'storefront',
+      label: 'Online Store',
+      title: 'for your web developer · create a checkout',
+      caption: 'Hand this to whoever manages your website to add a "Pay with Scruple" button at checkout.',
+      code: `// Create a checkout page for an online order
+const response = await fetch("https://pay.yourstore.com/api/v1/stores/YOUR_STORE/invoices", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer YOUR_API_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    amount_xsl: "2.50",
+    order_id: "ORD-1042",
+    description: "Handcrafted Leather Satchel",
+    redirect_url: "https://yourstore.com/orders/ORD-1042/thanks"
+  })
+});
 
-# 2. Submit token to settle the invoice instantly (0 L1 confirmations)
-curl -sS -X POST "https://pay.example.com/api/v1/checkout/\${INVOICE_ID}/ecash" \\
-  -H "Content-Type: application/json" \\
-  -d '{"token": "scashA..."}'
-
-# Returns 200 OK with settled invoice (paid_method: "ecash") & swap receipt`
+// Send the customer to the returned checkout_url`
     },
     {
-      id: 'webhook-js',
-      label: 'Webhook (Node.js)',
-      title: 'hmac-sha256 · X-ScruplePay-Sig verification',
-      caption: 'Every delivery (carrying paid_method: "ecash" | "onchain") is signed over "{timestamp}.{raw_body}" with whsec_..., pinned against SSRF, and retried 8 times (0s to +12h).',
-      code: `import crypto from "node:crypto";
-
-export function verifyScruplePayWebhook(rawBody, headers, secret, maxSkewSecs = 300) {
-  const ts = headers["x-scruplepay-timestamp"];
-  const sig = headers["x-scruplepay-sig"];
-  if (!ts || !sig || !sig.startsWith("sha256=")) return false;
-
-  const now = Math.floor(Date.now() / 1000);
-  if (Math.abs(now - Number(ts)) > maxSkewSecs) return false;
-
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(\`\${ts}.\${rawBody}\`)
-    .digest("hex");
-
-  const actual = sig.slice("sha256=".length);
-  const a = Buffer.from(actual, "hex");
-  const b = Buffer.from(expected, "hex");
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}`
-    },
-    {
-      id: 'webhook-py',
-      label: 'Webhook (Python)',
-      title: 'hmac-sha256 · python verification',
-      caption: 'Verify raw request bytes before JSON parsing, check clock skew within 300 seconds, and compare digests in constant time.',
-      code: `import hashlib
-import hmac
-import time
-
-def verify_scruplepay_webhook(raw_body: bytes, headers: dict, secret: str, max_skew: int = 300) -> bool:
-    ts = headers.get("X-ScruplePay-Timestamp") or headers.get("x-scruplepay-timestamp")
-    sig = headers.get("X-ScruplePay-Sig") or headers.get("x-scruplepay-sig")
-    if not ts or not sig or not sig.startswith("sha256="):
-        return False
-    if abs(int(time.time()) - int(ts)) > max_skew:
-        return False
-
-    signed_payload = f"{ts}.".encode("utf-8") + raw_body
-    expected = hmac.new(secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(sig.removeprefix("sha256="), expected)`
-    },
-    {
-      id: 'mcp',
-      label: 'MCP Server (/mcp)',
-      title: 'streamable http · json-rpc 2.0 (2025-03-26)',
-      caption: 'Connect AI agents natively to POST /mcp with scoped Bearer keys. Strictly read-only for wallet status—never exposes ecash notes/seeds, hot-wallet seeds, or send/melt.',
+      id: 'alerts',
+      label: 'Order Alerts',
+      title: 'automatic notifications · instant fulfillment',
+      caption: 'When a customer finishes paying, ScruplePay notifies your store automatically so orders ship right away.',
       code: `{
-  "mcpServers": {
-    "scruplepay": {
-      "type": "http",
-      "url": "https://pay.example.com/mcp",
-      "headers": {
-        "Authorization": "Bearer sp_your_mcp_api_key_here"
-      }
-    }
-  }
+  "event": "invoice.settled",
+  "order_id": "ORD-1042",
+  "status": "settled",
+  "amount_xsl": "2.50",
+  "received_xsl": "2.50",
+  "processing_fee": "0%"
 }
 
-# Available tools (8 — ecash + on-chain aware):
-#   store:read       -> get_store_info, get_node_and_wallet_status
-#   invoices:write   -> create_invoice (optional payment_methods override)
-#   invoices:read    -> get_invoice, list_invoices (includes paid_method)
-#   webhooks:manage  -> list_webhooks, create_webhook, test_webhook`
+• Verified with a tamper-proof signature
+• Retries automatically if your website is briefly offline`
+    },
+    {
+      id: 'team',
+      label: 'Team Roles',
+      title: 'multi-user dashboard · built for staff',
+      caption: 'Invite your team with the exact permissions they need—while keeping payouts restricted to store owners.',
+      code: `Owner     -> Full access: store settings, wallets, and 2FA-protected payouts
+Manager   -> Day-to-day operations: create invoices, track orders, manage links
+Viewer    -> Read-only: ideal for bookkeepers, accountants, and support staff
+
+• Separate login for every team member
+• Two-factor authentication required before any money leaves your store`
     }
   ];
 
-  let active = $state('rest');
+  let active = $state('links');
   let copied = $state(false);
   let tab = $derived(tabs.find((t) => t.id === active) ?? tabs[0]);
 
@@ -135,7 +89,7 @@ def verify_scruplepay_webhook(raw_body: bytes, headers: dict, secret: str, max_s
     <button class="copy mono" type="button" onclick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
   </div>
 
-  <div class="tabbar" role="tablist" aria-label="Developer integration examples">
+  <div class="tabbar" role="tablist" aria-label="Business workflow previews">
     {#each tabs as t}
       <button
         type="button"
@@ -236,7 +190,7 @@ def verify_scruplepay_webhook(raw_body: bytes, headers: dict, secret: str, max_s
     padding: 0.9rem 1.1rem 0;
     font-size: 0.86rem;
     line-height: 1.5;
-    color: rgba(243, 239, 228, 0.6);
+    color: rgba(243, 239, 228, 0.64);
   }
 
   pre {
@@ -248,7 +202,7 @@ def verify_scruplepay_webhook(raw_body: bytes, headers: dict, secret: str, max_s
   code {
     font-family: var(--mono);
     font-size: 0.74rem;
-    line-height: 1.7;
+    line-height: 1.72;
     color: var(--paper-hi);
     white-space: pre;
   }

@@ -4,12 +4,12 @@
   let open = $state(false);
 
   const links = [
-    { href: '/#features', label: 'Features' },
+    { href: '/#features', label: 'Why ScruplePay' },
     { href: '/#checkout-demo', label: 'Live Demo' },
-    { href: '/docs/', label: 'Docs' },
-    { href: '/api/', label: 'API & MCP' },
-    { href: '/architecture/', label: 'Architecture' },
-    { href: 'https://github.com/scruple-money/scruple-pay', label: 'GitHub', external: true },
+    { href: '/#wallets', label: 'Payouts' },
+    { href: '/#security', label: 'Security' },
+    { href: '/docs/', label: 'Setup Guide' },
+    { href: '/api/', label: 'Developers' },
     { href: 'https://scruple.money', label: 'Scruple', external: true }
   ];
 
@@ -42,7 +42,7 @@
     </nav>
 
     <div class="actions">
-      <a class="btn btn-sm" href="/#deploy">Self-host <span class="arr">↓</span></a>
+      <a class="btn btn-sm" href="/#deploy">Get Started <span class="arr">↓</span></a>
       <button
         class="menu-btn"
         type="button"
@@ -72,8 +72,8 @@
         {/each}
       </nav>
       <div class="mobile-foot">
-        <p class="mono">SIP-0002 Ecash · On-Chain XSL · Rust + Svelte 5</p>
-        <a class="btn" href="/#deploy" onclick={close}>Deploy with Docker <span class="arr">↓</span></a>
+        <p class="mono">0% Processing Fees · Instant Payments · No Chargebacks</p>
+        <a class="btn" href="/#deploy" onclick={close}>Get Started <span class="arr">↓</span></a>
       </div>
     </div>
   {/if}

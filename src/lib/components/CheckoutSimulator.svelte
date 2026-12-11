@@ -1,160 +1,101 @@
 <script>
   import { onMount } from 'svelte';
 
-  const FEDERATION_ID = 'b7e4c19a3d5f082e4a6c19b7d3e5f8024a6c19b7d3e5f8024a6c19b7d3e5f802';
-  const FEDERATION_SHORT = 'b7e4c19a…d3e5f802';
-  const FEDERATION_NAME = 'Scruple Mainnet Mint (3-of-4 BFT)';
-  const FEDERATION_URL = 'https://mint.scruple.money';
-  const SAMPLE_TOKEN =
-    'scashAAQIDt-TBmjNfCC5KbBm30-X4AkpsGbfT5fgCSmwZt9Pl-AIBgICAgQAAAAAAAAAAAAAA';
+  const SAMPLE_VOUCHER = 'scruple-pay-voucher-250-instant-demo';
+  const SAMPLE_ADDRESS = 'xsl1p8v7q4k2m9n3r6w5t0y8c4f1h7j2d9s6a3e5u8x0z2q4m7k9n3';
 
-  const railPresets = {
-    dual: {
-      label: 'Dual-Rail (Ecash Default)',
-      ecashEnabled: true,
-      onchainEnabled: true,
-      defaultMethod: 'ecash',
-      amountGrains: 250000000,
-      amountXsl: '2.5',
+  const scenarios = {
+    online: {
+      label: 'Online Store (2.50 XSL)',
+      storeName: 'Apothecary Goods',
       orderId: 'ORD-1042',
-      description: 'Mechanical Keyboard · Edition 04'
+      description: 'Handcrafted Leather Satchel',
+      amountXsl: '2.50',
+      instantEnabled: true,
+      directEnabled: true,
+      defaultTab: 'instant',
+      destinationInstant: 'Store Instant Balance',
+      destinationDirect: 'Offline Savings Vault'
     },
-    ecashOnly: {
-      label: 'Ecash-Only (Sub-Dust 500 gr)',
-      ecashEnabled: true,
-      onchainEnabled: false,
-      defaultMethod: 'ecash',
-      amountGrains: 500,
-      amountXsl: '0.000005',
-      orderId: 'API-9081',
-      description: 'Pay-per-query Inference Credit (Sub-Dust)'
+    cafe: {
+      label: 'Coffee Counter (0.05 XSL)',
+      storeName: 'Morning Roast Cafe',
+      orderId: 'POS-308',
+      description: 'Oat Latte & Almond Croissant',
+      amountXsl: '0.05',
+      instantEnabled: true,
+      directEnabled: false,
+      defaultTab: 'instant',
+      destinationInstant: 'Register Instant Balance',
+      destinationDirect: 'Offline Savings Vault'
     },
-    onchainOnly: {
-      label: 'On-Chain Only',
-      ecashEnabled: false,
-      onchainEnabled: true,
-      defaultMethod: 'onchain',
-      amountGrains: 250000000,
-      amountXsl: '2.5',
-      orderId: 'ORD-1042',
-      description: 'Mechanical Keyboard · Edition 04'
+    invoice: {
+      label: 'Client Deposit (150.00 XSL)',
+      storeName: 'Northstar Design Studio',
+      orderId: 'INV-209',
+      description: 'Website Redesign · 50% Deposit',
+      amountXsl: '150.00',
+      instantEnabled: false,
+      directEnabled: true,
+      defaultTab: 'direct',
+      destinationInstant: 'Store Instant Balance',
+      destinationDirect: 'Shared Company Treasury'
     }
   };
 
-  const walletPresets = {
-    pool: {
-      label: 'Address Pool (v1)',
-      address: 'xsl1p8v7q4k2m9n3r6w5t0y8c4f1h7j2d9s6a3e5u8x0z2q4m7k9n3r6w5t0y8c4f',
-      shortAddr: 'xsl1p8v7q4k2m9n3r6w5t0y8c4f1h7j2d9s6a3e5u8x0z2q4m7k9n3',
-      badge: 'Watch-Only · Zero keys'
-    },
-    multisig: {
-      label: 'v2 Multisig Vault',
-      address: 'xsl1z3m9k7p2w5q8n4r6t1y0c3f8h2j5d7s9a4e6u1x3z5q8m2k7p4n6r9w1t3y0c',
-      shortAddr: 'xsl1z3m9k7p2w5q8n4r6t1y0c3f8h2j5d7s9a4e6u1x3z5q8m2k7p4',
-      badge: '2-of-3 SQIsign Vault'
-    },
-    hot: {
-      label: 'HD Hot Wallet',
-      address: 'xsl1p4r9t2y6w8q1m5k3n7c0f2h9j4d6s1a8e3u5x7z9q2m4k6n8r1w3t5y7c9f2h',
-      shortAddr: 'xsl1p4r9t2y6w8q1m5k3n7c0f2h9j4d6s1a8e3u5x7z9q2m4k6n8r1',
-      badge: 'Auto-derived · BIP-39 HD'
-    }
-  };
-
-  let railMode = $state('dual'); // 'dual' | 'ecashOnly' | 'onchainOnly'
-  let activeRailTab = $state('ecash'); // 'ecash' | 'onchain'
-  let walletMode = $state('pool');
-  let requiredConfs = $state(0);
-  let status = $state('new'); // 'new' | 'processing' | 'settled' | 'expired'
-  let paidMethod = $state(null); // null | 'ecash' | 'onchain'
-  let confirmations = $state(0);
-  let receivedGrains = $state(0);
-  let doubleSpend = $state(false);
-  let ecashError = $state(null); // null | { code: string, msg: string }
-  let tokenInput = $state(SAMPLE_TOKEN);
+  let scenarioKey = $state('online');
+  let activeMethodTab = $state('instant'); // 'instant' | 'direct'
+  let status = $state('waiting'); // 'waiting' | 'verifying' | 'paid' | 'expired'
+  let paidVia = $state(null); // null | 'instant' | 'direct'
+  let issueBanner = $state(null); // null | { title: string, msg: string }
+  let voucherInput = $state(SAMPLE_VOUCHER);
   let secondsLeft = $state(894);
-  let inspectorTab = $state('sse');
+  let merchantTab = $state('dashboard'); // 'dashboard' | 'developer'
   let copiedField = $state('');
-  let invoiceSeq = $state(1);
+  let seq = $state(1);
 
-  let railCfg = $derived(railPresets[railMode]);
-  let preset = $derived(walletPresets[walletMode]);
-  let invoiceId = $derived(`inv_8f3a2c9e1d4b07a${invoiceSeq}6e5c`);
-  let paymentUri = $derived(
-    railCfg.onchainEnabled ? `scruple:${preset.address}?amount=${railCfg.amountXsl}` : null
-  );
-  let ecashRequestUri = $derived(
-    railCfg.ecashEnabled
-      ? `scruple-ecash:${FEDERATION_ID}?amount=${railCfg.amountGrains}&mint=${encodeURIComponent(FEDERATION_URL)}&memo=${invoiceId}`
-      : null
-  );
-  let ecashCli = $derived(
-    railCfg.ecashEnabled
-      ? `scruple-cash send --fed-id ${FEDERATION_ID} --amount ${railCfg.amountGrains} --memo ${invoiceId}`
-      : null
-  );
-  let activeQrPayload = $derived(
-    activeRailTab === 'ecash' && ecashRequestUri ? ecashRequestUri : (paymentUri ?? invoiceId)
-  );
-  let txid = $derived(
-    paidMethod === 'onchain' || (receivedGrains > 0 && paidMethod !== 'ecash')
-      ? '9d4e7a1c8f2b5039e6d1a4c7b8025f3e1a9c4d7b2e6f8013c5a7e9d2b4f6081a'
-      : null
-  );
-  let effectiveRequired = $derived(doubleSpend ? Math.max(1, requiredConfs) : requiredConfs);
+  let scenario = $derived(scenarios[scenarioKey]);
+  let invoiceCode = $derived(`${scenario.orderId.toLowerCase()}-${seq}`);
+  let checkoutLink = $derived(`https://pay.yourstore.com/i/${invoiceCode}`);
+  let qrSeed = $derived(`${checkoutLink}:${activeMethodTab}:${scenario.amountXsl}`);
 
-  let statusMeta = $derived.by(() => {
-    if (status === 'settled' && paidMethod === 'ecash') {
+  let statusBadge = $derived.by(() => {
+    if (status === 'paid') {
       return {
-        label: 'Settled · Ecash',
+        label: 'Paid ✓',
         cls: 'settled',
-        desc: 'scashA… token swapped via STARK proof & verified with ML-DSA-65 quorum attestation. Merchant absorbs 1 gr swap fee.'
-      };
-    }
-    if (status === 'settled') {
-      return {
-        label: 'Settled · On-Chain',
-        cls: 'settled',
-        desc: 'On-chain payment verified. Redirecting customer to merchant order page.'
+        note: 'Payment verified in full. Your customer is automatically redirected to your thank-you page.'
       };
     }
     if (status === 'expired') {
       return {
         label: 'Expired',
         cls: 'expired',
-        desc: 'Invoice window elapsed with no payment detected.'
+        note: 'This checkout link timed out without payment. You can generate a fresh link anytime.'
       };
     }
-    if (status === 'processing' && doubleSpend) {
+    if (status === 'verifying') {
       return {
-        label: 'Double-Spend Guard',
-        cls: 'danger',
-        desc: 'dsproof detected in mempool. 0-conf blocked — waiting for 1 on-chain confirmation.'
-      };
-    }
-    if (status === 'processing') {
-      return {
-        label: `Confirming (${confirmations}/${effectiveRequired})`,
+        label: 'Verifying…',
         cls: 'processing',
-        desc: 'Transaction seen in mempool. Watching Scruple node for required confirmations.'
+        note: 'Payment detected and being confirmed before marking the order ready to ship.'
       };
     }
-    if (activeRailTab === 'ecash' && railCfg.ecashEnabled) {
+    if (activeMethodTab === 'instant' && scenario.instantEnabled) {
       return {
-        label: 'Awaiting Ecash',
+        label: 'Ready to Pay',
         cls: 'new',
-        desc: 'Scan SIP-0002 QR or paste a scashA… bearer token for instant finality (0 L1 confirmations needed).'
+        note: 'Customer scans the QR code with their Scruple wallet (or pastes a voucher) for instant confirmation.'
       };
     }
     return {
-      label: 'Awaiting Payment',
+      label: 'Ready to Pay',
       cls: 'new',
-      desc: 'Scan QR or send exact XSL amount on-chain. Live updates stream over SSE.'
+      note: 'Customer scans the QR code or sends the exact total directly to your business vault.'
     };
   });
 
-  // Deterministic 21x21 QR-style visual matrix seeded from activeQrPayload
+  // Deterministic 21x21 QR preview seeded from the current order
   let qrCells = $derived.by(() => {
     const size = 21;
     const grid = Array.from({ length: size }, () => Array(size).fill(false));
@@ -179,8 +120,8 @@
     }
 
     let hash = 2166136261;
-    for (let i = 0; i < activeQrPayload.length; i++) {
-      hash ^= activeQrPayload.charCodeAt(i);
+    for (let i = 0; i < qrSeed.length; i++) {
+      hash ^= qrSeed.charCodeAt(i);
       hash = Math.imul(hash, 16777619);
     }
 
@@ -193,7 +134,7 @@
           r === 6 ||
           c === 6;
         if (inFinder) continue;
-        hash ^= (r * 31 + c * 17 + invoiceSeq) & 0xff;
+        hash ^= (r * 31 + c * 17 + seq) & 0xff;
         hash = Math.imul(hash, 16777619) >>> 0;
         grid[r][c] = (hash & 3) !== 0 && (hash & 1) === 1;
       }
@@ -207,235 +148,86 @@
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   });
 
-  let eventLog = $state([
+  let activityLog = $state([
     {
-      event: 'invoice.created',
       time: '00:00',
-      summary: 'Dual-rail invoice ready (default: SIP-0002 ecash + on-chain XSL)'
+      tag: 'Created',
+      summary: 'Checkout page opened for Order ORD-1042 (2.50 XSL)'
     }
   ]);
 
-  let latestSnapshot = $derived({
-    id: invoiceId,
-    store_name: 'Apothecary Goods',
-    order_id: railCfg.orderId,
-    amount_grains: railCfg.amountGrains,
-    amount_xsl: railCfg.amountXsl,
-    received_grains: receivedGrains,
-    received_xsl: receivedGrains > 0 ? railCfg.amountXsl : '0',
-    default_payment_method: railCfg.defaultMethod,
-    ecash_enabled: railCfg.ecashEnabled,
-    onchain_enabled: railCfg.onchainEnabled,
-    paid_method: paidMethod,
-    ecash: railCfg.ecashEnabled
-      ? {
-          enabled: true,
-          accepted_mints: [
-            {
-              federation_id: FEDERATION_ID,
-              name: FEDERATION_NAME,
-              urls: [FEDERATION_URL],
-              swap_fee_grains: 1
-            }
-          ],
-          amount_grains: railCfg.amountGrains,
-          memo: invoiceId,
-          payment_request_uri: ecashRequestUri
-        }
-      : null,
-    payment_address: railCfg.onchainEnabled ? preset.address : null,
-    payment_uri: paymentUri,
-    network: 'mainnet',
-    status,
-    status_reason: doubleSpend && status === 'processing' ? 'double_spend_detected' : null,
-    confirmations,
-    required_confirmations: requiredConfs,
-    double_spend_detected: doubleSpend,
-    payments:
-      paidMethod === 'ecash'
-        ? [
-            {
-              payment_method: 'ecash',
-              federation_id: FEDERATION_ID,
-              amount_grains: railCfg.amountGrains,
-              fee_grains: 1,
-              net_grains: railCfg.amountGrains - 1
-            }
-          ]
-        : txid
-          ? [
-              {
-                payment_method: 'onchain',
-                txid,
-                amount_grains: railCfg.amountGrains,
-                amount_xsl: railCfg.amountXsl,
-                confirmations,
-                double_spend_detected: doubleSpend
-              }
-            ]
-          : []
+  let webhookPreview = $derived({
+    event: status === 'paid' ? 'invoice.settled' : status === 'expired' ? 'invoice.expired' : 'invoice.created',
+    order_id: scenario.orderId,
+    store: scenario.storeName,
+    status: status === 'paid' ? 'settled' : status === 'expired' ? 'expired' : 'new',
+    amount_xsl: scenario.amountXsl,
+    received_xsl: status === 'paid' ? scenario.amountXsl : '0.00',
+    processing_fee: '0%',
+    payment_method:
+      paidVia === 'instant'
+        ? 'instant_digital_cash'
+        : paidVia === 'direct'
+          ? 'direct_transfer'
+          : null
   });
 
-  let latestWebhookEvent = $derived(
-    status === 'settled'
-      ? 'invoice.settled'
-      : status === 'processing'
-        ? 'invoice.processing'
-        : status === 'expired'
-          ? 'invoice.expired'
-          : 'invoice.created'
-  );
-
-  let webhookSig = $derived(
-    status === 'settled'
-      ? 'sha256=e8f4b2c19a7d05f63c8b2a19d4e7f0c2a5b8d1e4f7093c6a8b2d5e1f4c7a90b3'
-      : status === 'processing'
-        ? 'sha256=4b9c1e7a2d5f803c6a9b4e1d7f2a5c8e0b3d6f9a1c4e7b2d5f8a0c3e6b9d1f4a'
-        : status === 'expired'
-          ? 'sha256=a1c3e5f7092b4d6f8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e8b0d2f4a6c8e0b2d4f'
-          : 'sha256=7f3a9c2e5b8d104f6a9c2e5b8d104f6a9c2e5b8d104f6a9c2e5b8d104f6a9c2e'
-  );
-
-  function pushLog(event, summary) {
+  function pushActivity(tag, summary) {
     const elapsed = 894 - secondsLeft;
     const m = Math.floor(Math.max(0, elapsed) / 60);
     const s = Math.max(0, elapsed) % 60;
     const time = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    eventLog = [{ event, time, summary }, ...eventLog].slice(0, 5);
-  }
-
-  function simulateEcashSwap() {
-    if (status === 'expired' || status === 'settled' || !railCfg.ecashEnabled) return;
-    ecashError = null;
-    receivedGrains = railCfg.amountGrains;
-    paidMethod = 'ecash';
-    status = 'settled';
-    pushLog(
-      'ecash.checkstate',
-      'Pre-checked nullifier via /v1/checkstate (UNSPENT) -> STARK swap queued'
-    );
-    pushLog(
-      'invoice.settled',
-      `POST /v1/swap attested (3/4 ML-DSA-65) -> settled instantly (net ${(railCfg.amountGrains - 1).toLocaleString()} gr)`
-    );
-  }
-
-  function simulateUntrustedMint() {
-    if (status === 'expired' || status === 'settled') return;
-    ecashError = {
-      code: 'ECASH_UNTRUSTED_MINT',
-      msg: 'Token federation_id is not in store allowlist. Rejected before touching wallet (rogue mints are never auto-joined).'
-    };
-    pushLog('400 ECASH_UNTRUSTED_MINT', 'Rejected rogue mint token before STARK proving');
-  }
-
-  function simulateUnderpaidEcash() {
-    if (status === 'expired' || status === 'settled') return;
-    ecashError = {
-      code: 'ECASH_UNDERPAID',
-      msg: `Submitted token carries fewer than ${railCfg.amountGrains.toLocaleString()} grains. Rejected BEFORE swap — customer bearer token remains unspent.`
-    };
-    pushLog('400 ECASH_UNDERPAID', 'Rejected underpayment pre-swap; customer token preserved');
+    activityLog = [{ time, tag, summary }, ...activityLog].slice(0, 5);
   }
 
   function simulatePayment() {
-    if (status === 'expired' || status === 'settled' || !railCfg.onchainEnabled) return;
-    ecashError = null;
-    receivedGrains = railCfg.amountGrains;
-    confirmations = 0;
-    if (requiredConfs === 0 && !doubleSpend) {
-      paidMethod = 'onchain';
-      status = 'settled';
-      pushLog('invoice.settled', '0-conf mempool tx verified (no dsproofs) -> settled (onchain)');
+    if (status === 'paid' || status === 'expired') return;
+    issueBanner = null;
+    const method = activeMethodTab === 'instant' && scenario.instantEnabled ? 'instant' : 'direct';
+    paidVia = method;
+    status = 'paid';
+    if (method === 'instant') {
+      pushActivity('Verified', `Received ${scenario.amountXsl} XSL instantly — 0% fee`);
+      pushActivity('Ready', `Order ${scenario.orderId} marked paid and ready to fulfill`);
     } else {
-      status = 'processing';
-      pushLog(
-        'invoice.processing',
-        `Mempool tx detected (0/${effectiveRequired} confirmations)`
-      );
+      pushActivity('Verified', `Direct transfer of ${scenario.amountXsl} XSL confirmed to your vault`);
+      pushActivity('Ready', `Order ${scenario.orderId} marked paid — customer redirected`);
     }
   }
 
-  function simulateBlock() {
-    if (!railCfg.onchainEnabled) return;
-    ecashError = null;
-    if (receivedGrains === 0 || status === 'expired') {
-      receivedGrains = railCfg.amountGrains;
-      confirmations = 1;
-    } else {
-      confirmations += 1;
-    }
-    const needed = doubleSpend ? Math.max(1, requiredConfs) : requiredConfs;
-    if (confirmations >= needed) {
-      paidMethod = 'onchain';
-      status = 'settled';
-      pushLog(
-        'invoice.settled',
-        `Block mined (${confirmations} conf) -> invoice settled (onchain)`
-      );
-    } else {
-      status = 'processing';
-      pushLog(
-        'invoice.processing',
-        `Block mined (${confirmations}/${needed} confirmations)`
-      );
-    }
-  }
-
-  function simulateDsproof() {
-    if (status === 'expired' || !railCfg.onchainEnabled) return;
-    doubleSpend = true;
-    receivedGrains = railCfg.amountGrains;
-    if (confirmations < 1) {
-      paidMethod = null;
-      status = 'processing';
-      pushLog(
-        'dsproof.alert',
-        'Conflict proof seen via RPC dsproofs -> 0-conf blocked; 1 conf required'
-      );
-    }
+  function simulateWrongAmount() {
+    if (status === 'paid' || status === 'expired') return;
+    issueBanner = {
+      title: 'Payment blocked · Wrong amount',
+      msg: `The amount sent was less than ${scenario.amountXsl} XSL. ScruplePay rejected it automatically so you never ship an underpaid order.`
+    };
+    pushActivity('Protected', 'Rejected an underpaid attempt before marking the order paid');
   }
 
   function simulateExpiry() {
-    if (status === 'settled') return;
+    if (status === 'paid' || status === 'expired') return;
     status = 'expired';
-    paidMethod = null;
-    ecashError = null;
-    receivedGrains = 0;
-    confirmations = 0;
+    paidVia = null;
+    issueBanner = null;
     secondsLeft = 0;
-    pushLog('invoice.expired', 'Expiry deadline reached with 0 grains received');
+    pushActivity('Expired', `Checkout link for ${scenario.orderId} timed out with no payment`);
   }
 
-  function resetInvoice(
-    newRail = railMode,
-    newPolicy = requiredConfs,
-    newWallet = walletMode
-  ) {
-    railMode = newRail;
-    requiredConfs = newPolicy;
-    walletMode = newWallet;
-    const nextCfg = railPresets[newRail];
-    activeRailTab = nextCfg.defaultMethod;
-    invoiceSeq += 1;
-    status = 'new';
-    paidMethod = null;
-    confirmations = 0;
-    receivedGrains = 0;
-    doubleSpend = false;
-    ecashError = null;
-    tokenInput = SAMPLE_TOKEN;
+  function selectScenario(key = scenarioKey) {
+    scenarioKey = key;
+    const next = scenarios[key];
+    activeMethodTab = next.defaultTab;
+    seq += 1;
+    status = 'waiting';
+    paidVia = null;
+    issueBanner = null;
+    voucherInput = SAMPLE_VOUCHER;
     secondsLeft = 894;
-    eventLog = [
+    activityLog = [
       {
-        event: 'invoice.created',
         time: '00:00',
-        summary:
-          newRail === 'ecashOnly'
-            ? 'Sub-dust ecash-only invoice (500 gr < 5,000 gr L1 dust floor)'
-            : newRail === 'onchainOnly'
-              ? `On-chain only ${walletPresets[newWallet].label} invoice (${newPolicy}-conf policy)`
-              : `Dual-rail invoice (default: SIP-0002 ecash · fallback: ${walletPresets[newWallet].label})`
+        tag: 'Created',
+        summary: `Checkout page opened for ${next.orderId} (${next.amountXsl} XSL)`
       }
     ];
   }
@@ -452,7 +244,7 @@
 
   onMount(() => {
     const id = setInterval(() => {
-      if (status === 'new' && secondsLeft > 1) {
+      if (status === 'waiting' && secondsLeft > 1) {
         secondsLeft -= 1;
       }
     }, 1000);
@@ -463,358 +255,272 @@
 <div class="sim-shell">
   <div class="sim-controls">
     <div class="ctrl-group">
-      <span class="mono ctrl-label">Invoice payment rail</span>
+      <span class="mono ctrl-label">Choose a sample order</span>
       <div class="pill-row">
-        {#each Object.entries(railPresets) as [key, item]}
+        {#each Object.entries(scenarios) as [key, item]}
           <button
             type="button"
-            class:active={railMode === key}
-            onclick={() => resetInvoice(key, requiredConfs, walletMode)}
+            class:active={scenarioKey === key}
+            onclick={() => selectScenario(key)}
           >
             {item.label}
           </button>
         {/each}
       </div>
     </div>
-
-    {#if railCfg.onchainEnabled}
-      <div class="ctrl-group">
-        <span class="mono ctrl-label">On-chain confirmation policy</span>
-        <div class="pill-row">
-          <button type="button" class:active={requiredConfs === 0} onclick={() => resetInvoice(railMode, 0, walletMode)}>
-            0-conf (Default)
-          </button>
-          <button type="button" class:active={requiredConfs === 1} onclick={() => resetInvoice(railMode, 1, walletMode)}>
-            1 conf (~5m)
-          </button>
-          <button type="button" class:active={requiredConfs === 3} onclick={() => resetInvoice(railMode, 3, walletMode)}>
-            3 conf (~15m)
-          </button>
-        </div>
-      </div>
-
-      <div class="ctrl-group">
-        <span class="mono ctrl-label">On-chain wallet mode</span>
-        <div class="pill-row">
-          {#each Object.entries(walletPresets) as [key, item]}
-            <button type="button" class:active={walletMode === key} onclick={() => resetInvoice(railMode, requiredConfs, key)}>
-              {item.label}
-            </button>
-          {/each}
-        </div>
-      </div>
-    {/if}
   </div>
 
   <div class="sim-grid">
-    <!-- Left: Interactive Hosted Checkout Card -->
+    <!-- Left: What the customer sees -->
     <div class="checkout-card">
       <div class="chk-top">
         <div>
-          <p class="mono chk-store">Apothecary Goods · {railCfg.orderId}</p>
-          <p class="chk-desc">{railCfg.description}</p>
+          <p class="mono chk-store">Customer view · {scenario.storeName} · {scenario.orderId}</p>
+          <p class="chk-desc">{scenario.description}</p>
         </div>
-        <span class="status-badge {statusMeta.cls} mono">{statusMeta.label}</span>
+        <span class="status-badge {statusBadge.cls} mono">{statusBadge.label}</span>
       </div>
 
       <div class="chk-amount">
         <div>
-          <span class="amount-num">{railCfg.amountXsl}</span>
+          <span class="amount-num">{scenario.amountXsl}</span>
           <span class="amount-sym">XSL <span class="glyph">℈</span></span>
         </div>
         <div class="chk-right-meta">
-          <span class="mono grains">{railCfg.amountGrains.toLocaleString()} grains</span>
+          <span class="mono grains">0% processing fee</span>
           <span class="mono timer">Expires {formattedTimer}</span>
         </div>
       </div>
 
-      {#if railCfg.ecashEnabled && railCfg.onchainEnabled}
-        <div class="rail-tabs" role="tablist" aria-label="Checkout payment method">
+      {#if scenario.instantEnabled && scenario.directEnabled}
+        <div class="rail-tabs" role="tablist" aria-label="Customer payment option">
           <button
             type="button"
             role="tab"
-            aria-selected={activeRailTab === 'ecash'}
-            class:active={activeRailTab === 'ecash'}
+            aria-selected={activeMethodTab === 'instant'}
+            class:active={activeMethodTab === 'instant'}
             onclick={() => {
-              activeRailTab = 'ecash';
-              ecashError = null;
+              activeMethodTab = 'instant';
+              issueBanner = null;
             }}
           >
-            Ecash (Instant · Default)
+            Instant Payment (Default)
           </button>
           <button
             type="button"
             role="tab"
-            aria-selected={activeRailTab === 'onchain'}
-            class:active={activeRailTab === 'onchain'}
+            aria-selected={activeMethodTab === 'direct'}
+            class:active={activeMethodTab === 'direct'}
             onclick={() => {
-              activeRailTab = 'onchain';
-              ecashError = null;
+              activeMethodTab = 'direct';
+              issueBanner = null;
             }}
           >
-            On-Chain XSL
+            Direct Transfer
           </button>
         </div>
       {/if}
 
-      {#if ecashError}
+      {#if issueBanner}
         <div class="ds-banner" role="status">
-          <span class="mono">400 {ecashError.code}</span>
-          <p>{ecashError.msg}</p>
+          <span class="mono">{issueBanner.title}</span>
+          <p>{issueBanner.msg}</p>
         </div>
       {/if}
 
-      {#if doubleSpend}
-        <div class="ds-banner" role="status">
-          <span class="mono">DSPROOF ALERT</span>
-          <p>
-            Conflicting transaction detected in mempool. 0-conf settlement is automatically blocked
-            until an on-chain block confirms this payment.
-          </p>
-        </div>
-      {/if}
-
-      {#if activeRailTab === 'ecash' && railCfg.ecashEnabled}
-        <div class="chk-body">
-          <div class="qr-frame" aria-label="SIP-0002 Ecash payment request QR">
-            <svg viewBox="0 0 21 21" shape-rendering="crispEdges">
-              <rect width="21" height="21" fill="#faf7ef" />
-              {#each qrCells as row, r}
-                {#each row as on, c}
-                  {#if on}
-                    <rect x={c} y={r} width="1" height="1" fill="#17140d" />
-                  {/if}
-                {/each}
+      <div class="chk-body">
+        <div class="qr-frame" aria-label="Sample payment QR code">
+          <svg viewBox="0 0 21 21" shape-rendering="crispEdges">
+            <rect width="21" height="21" fill="#faf7ef" />
+            {#each qrCells as row, r}
+              {#each row as on, c}
+                {#if on}
+                  <rect x={c} y={r} width="1" height="1" fill="#17140d" />
+                {/if}
               {/each}
-            </svg>
-            <span class="mono qr-cap">SIP-0002 QR · Instant</span>
-          </div>
+            {/each}
+          </svg>
+          <span class="mono qr-cap">Scan with Scruple Wallet</span>
+        </div>
 
-          <div class="chk-fields">
+        <div class="chk-fields">
+          {#if activeMethodTab === 'instant' && scenario.instantEnabled}
             <div class="field-box">
-              <span class="mono f-label">Accepted mint federation (allowlisted)</span>
+              <span class="mono f-label">Shareable checkout link</span>
               <div class="f-row">
-                <code>{FEDERATION_NAME} · {FEDERATION_SHORT}</code>
-              </div>
-            </div>
-
-            <div class="field-box">
-              <span class="mono f-label">CLI helper (scruple-cash send)</span>
-              <div class="f-row">
-                <code>{ecashCli}</code>
-                <button type="button" class="mini-copy mono" onclick={() => copyText('cli', ecashCli ?? '')}>
-                  {copiedField === 'cli' ? 'Copied ✓' : 'Copy'}
+                <code>{checkoutLink}</code>
+                <button type="button" class="mini-copy mono" onclick={() => copyText('link', checkoutLink)}>
+                  {copiedField === 'link' ? 'Copied ✓' : 'Copy'}
                 </button>
               </div>
             </div>
 
             <div class="field-box token-box">
-              <span class="mono f-label">Submit bearer token (POST /api/v1/checkout/:id/ecash)</span>
+              <span class="mono f-label">Or paste a digital cash voucher</span>
               <div class="f-row">
                 <input
                   type="text"
                   class="token-input"
-                  bind:value={tokenInput}
-                  disabled={status === 'settled' || status === 'expired'}
-                  aria-label="SIP-0002 bearer token"
+                  bind:value={voucherInput}
+                  disabled={status === 'paid' || status === 'expired'}
+                  aria-label="Digital cash voucher"
                 />
                 <button
                   type="button"
                   class="mini-copy mini-submit mono"
-                  disabled={status === 'settled' || status === 'expired'}
-                  onclick={simulateEcashSwap}
+                  disabled={status === 'paid' || status === 'expired'}
+                  onclick={simulatePayment}
                 >
                   Pay
                 </button>
               </div>
             </div>
-
-            <p class="chk-status-note">{statusMeta.desc}</p>
-          </div>
-        </div>
-
-        <div class="sim-actions">
-          <span class="mono act-label">Simulate SIP-0002 ecash events:</span>
-          <div class="act-btns">
-            <button
-              type="button"
-              class="act-btn primary"
-              disabled={status === 'settled' || status === 'expired'}
-              onclick={simulateEcashSwap}
-            >
-              1. Redeem scashA… (Instant)
-            </button>
-            <button
-              type="button"
-              class="act-btn warn"
-              disabled={status === 'settled' || status === 'expired'}
-              onclick={simulateUntrustedMint}
-            >
-              Untrusted mint
-            </button>
-            <button
-              type="button"
-              class="act-btn warn"
-              disabled={status === 'settled' || status === 'expired'}
-              onclick={simulateUnderpaidEcash}
-            >
-              Underpaid token
-            </button>
-            <button
-              type="button"
-              class="act-btn"
-              disabled={status === 'settled' || status === 'expired'}
-              onclick={simulateExpiry}
-            >
-              Expire
-            </button>
-            <button type="button" class="act-btn ghost" onclick={() => resetInvoice()}>
-              Reset
-            </button>
-          </div>
-        </div>
-      {:else}
-        <div class="chk-body">
-          <div class="qr-frame" aria-label="Offline QR code for {paymentUri}">
-            <svg viewBox="0 0 21 21" shape-rendering="crispEdges">
-              <rect width="21" height="21" fill="#faf7ef" />
-              {#each qrCells as row, r}
-                {#each row as on, c}
-                  {#if on}
-                    <rect x={c} y={r} width="1" height="1" fill="#17140d" />
-                  {/if}
-                {/each}
-              {/each}
-            </svg>
-            <span class="mono qr-cap">Offline QR · {preset.badge}</span>
-          </div>
-
-          <div class="chk-fields">
+          {:else}
             <div class="field-box">
-              <span class="mono f-label">Bech32m payment address</span>
+              <span class="mono f-label">Direct destination</span>
               <div class="f-row">
-                <code>{preset.shortAddr}…</code>
-                <button type="button" class="mini-copy mono" onclick={() => copyText('addr', preset.address)}>
+                <code>{scenario.destinationDirect}</code>
+              </div>
+            </div>
+
+            <div class="field-box">
+              <span class="mono f-label">Store payment address</span>
+              <div class="f-row">
+                <code>{SAMPLE_ADDRESS.slice(0, 32)}…</code>
+                <button type="button" class="mini-copy mono" onclick={() => copyText('addr', SAMPLE_ADDRESS)}>
                   {copiedField === 'addr' ? 'Copied ✓' : 'Copy'}
                 </button>
               </div>
             </div>
+          {/if}
 
-            <div class="field-box">
-              <span class="mono f-label">Scruple wallet URI</span>
-              <div class="f-row">
-                <code>scruple:{preset.shortAddr.slice(0, 18)}…?amount={railCfg.amountXsl}</code>
-                <button type="button" class="mini-copy mono" onclick={() => copyText('uri', paymentUri ?? '')}>
-                  {copiedField === 'uri' ? 'Copied ✓' : 'Copy'}
-                </button>
-              </div>
-            </div>
-
-            <p class="chk-status-note">{statusMeta.desc}</p>
-          </div>
+          <p class="chk-status-note">{statusBadge.note}</p>
         </div>
+      </div>
 
-        <div class="sim-actions">
-          <span class="mono act-label">Simulate on-chain events:</span>
-          <div class="act-btns">
-            <button
-              type="button"
-              class="act-btn primary"
-              disabled={status === 'settled' || status === 'expired'}
-              onclick={simulatePayment}
-            >
-              1. Broadcast tx (0-conf)
-            </button>
-            <button
-              type="button"
-              class="act-btn"
-              disabled={status === 'expired' || status === 'settled'}
-              onclick={simulateBlock}
-            >
-              2. Mine block (+1 conf)
-            </button>
-            <button
-              type="button"
-              class="act-btn warn"
-              disabled={status === 'expired' || (status === 'settled' && confirmations > 0)}
-              onclick={simulateDsproof}
-            >
-              Trigger dsproof
-            </button>
-            <button
-              type="button"
-              class="act-btn"
-              disabled={status === 'settled' || status === 'expired'}
-              onclick={simulateExpiry}
-            >
-              Expire
-            </button>
-            <button type="button" class="act-btn ghost" onclick={() => resetInvoice()}>
-              Reset
-            </button>
-          </div>
+      <div class="sim-actions">
+        <span class="mono act-label">Try simulating a customer:</span>
+        <div class="act-btns">
+          <button
+            type="button"
+            class="act-btn primary"
+            disabled={status === 'paid' || status === 'expired'}
+            onclick={simulatePayment}
+          >
+            Simulate Customer Payment
+          </button>
+          <button
+            type="button"
+            class="act-btn warn"
+            disabled={status === 'paid' || status === 'expired'}
+            onclick={simulateWrongAmount}
+          >
+            Wrong Amount
+          </button>
+          <button
+            type="button"
+            class="act-btn"
+            disabled={status === 'paid' || status === 'expired'}
+            onclick={simulateExpiry}
+          >
+            Expire Link
+          </button>
+          <button type="button" class="act-btn ghost" onclick={() => selectScenario()}>
+            Reset
+          </button>
         </div>
-      {/if}
+      </div>
     </div>
 
-    <!-- Right: Live SSE & Webhook Inspector -->
+    <!-- Right: What the business owner sees -->
     <div class="inspector">
-      <div class="insp-tabs" role="tablist" aria-label="Wire protocol inspector">
+      <div class="insp-tabs" role="tablist" aria-label="Business dashboard preview">
         <button
           type="button"
           role="tab"
-          aria-selected={inspectorTab === 'sse'}
-          class:active={inspectorTab === 'sse'}
-          onclick={() => (inspectorTab = 'sse')}
+          aria-selected={merchantTab === 'dashboard'}
+          class:active={merchantTab === 'dashboard'}
+          onclick={() => (merchantTab = 'dashboard')}
         >
-          Live SSE (/events)
+          Your Store Dashboard
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={inspectorTab === 'webhook'}
-          class:active={inspectorTab === 'webhook'}
-          onclick={() => (inspectorTab = 'webhook')}
+          aria-selected={merchantTab === 'developer'}
+          class:active={merchantTab === 'developer'}
+          onclick={() => (merchantTab = 'developer')}
         >
-          Signed Webhook
+          For Your Developer
         </button>
       </div>
 
-      {#if inspectorTab === 'sse'}
+      {#if merchantTab === 'dashboard'}
         <div class="insp-body">
-          <p class="mono insp-route">GET /api/v1/checkout/{invoiceId}/events</p>
+          <p class="mono insp-route">Live order summary · {scenario.storeName}</p>
+
+          <div class="merchant-summary">
+            <div class="ms-row">
+              <span class="ms-k">Order status</span>
+              <span class="ms-v" class:paid={status === 'paid'} class:expired={status === 'expired'}>
+                {status === 'paid'
+                  ? 'Paid — Ready to fulfill'
+                  : status === 'expired'
+                    ? 'Expired (unpaid)'
+                    : 'Waiting for payment'}
+              </span>
+            </div>
+            <div class="ms-row">
+              <span class="ms-k">Amount collected</span>
+              <span class="ms-v">{status === 'paid' ? `${scenario.amountXsl} XSL` : '0.00 XSL'}</span>
+            </div>
+            <div class="ms-row">
+              <span class="ms-k">Processing fee</span>
+              <span class="ms-v paid">0% — You keep 100%</span>
+            </div>
+            <div class="ms-row">
+              <span class="ms-k">Funds destination</span>
+              <span class="ms-v">
+                {paidVia === 'instant'
+                  ? scenario.destinationInstant
+                  : paidVia === 'direct'
+                    ? scenario.destinationDirect
+                    : activeMethodTab === 'instant' && scenario.instantEnabled
+                      ? scenario.destinationInstant
+                      : scenario.destinationDirect}
+              </span>
+            </div>
+          </div>
+
+          <div class="activity-head mono">Recent activity</div>
           <div class="log-list">
-            {#each eventLog as item}
+            {#each activityLog as item}
               <div class="log-row">
                 <span class="mono log-t">{item.time}</span>
-                <span class="mono log-ev">{item.event}</span>
+                <span class="mono log-ev">{item.tag}</span>
                 <span class="log-msg">{item.summary}</span>
               </div>
             {/each}
           </div>
-          <pre class="insp-code"><code>event: invoice
-data: {JSON.stringify(latestSnapshot, null, 2)}</code></pre>
+
+          <p class="merchant-foot">
+            {#if status === 'paid'}
+              Order confirmed. Your dashboard updates automatically—and if connected to an online
+              store, your website is notified right away to release or ship the order.
+            {:else}
+              Click <strong>Simulate Customer Payment</strong> on the left to watch how an order
+              settles in real time.
+            {/if}
+          </p>
         </div>
       {:else}
         <div class="insp-body">
-          <p class="mono insp-route">POST https://shop.example.com/webhooks/scruplepay</p>
-          <div class="wh-headers">
-            <div><span class="h-k">X-ScruplePay-Event:</span> <span class="h-v">{latestWebhookEvent}</span></div>
-            <div><span class="h-k">X-ScruplePay-Delivery:</span> <span class="h-v">whd_01a2b3c4d5e67890{invoiceSeq}</span></div>
-            <div><span class="h-k">X-ScruplePay-Timestamp:</span> <span class="h-v">1796523600</span></div>
-            <div><span class="h-k">X-ScruplePay-Sig:</span> <span class="h-v">{webhookSig.slice(0, 44)}…</span></div>
-          </div>
-          <pre class="insp-code"><code>{JSON.stringify(
-  {
-    id: `whd_01a2b3c4d5e67890${invoiceSeq}`,
-    event: latestWebhookEvent,
-    created_at: '2026-12-11T14:06:12Z',
-    store_id: '7a4c9f12-3b8e-4d5a-9c10-2e6f8a1b4c3d',
-    data: { invoice: latestSnapshot }
-  },
-  null,
-  2
-)}</code></pre>
+          <p class="mono insp-route">Automatic store notification (webhook)</p>
+          <p class="dev-note">
+            Whenever an order status changes, ScruplePay sends a signed notification straight to
+            your website so it can unlock downloads or prepare shipping automatically.
+          </p>
+          <pre class="insp-code"><code>{JSON.stringify(webhookPreview, null, 2)}</code></pre>
         </div>
       {/if}
     </div>
@@ -862,7 +568,7 @@ data: {JSON.stringify(latestSnapshot, null, 2)}</code></pre>
     font-size: 0.62rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 0.45rem 0.75rem;
+    padding: 0.48rem 0.85rem;
     transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
   }
 
@@ -938,12 +644,6 @@ data: {JSON.stringify(latestSnapshot, null, 2)}</code></pre>
     border-color: var(--olive);
   }
 
-  .status-badge.danger {
-    color: var(--rust-deep);
-    background: rgba(168, 58, 30, 0.15);
-    border-color: var(--rust);
-  }
-
   .status-badge.expired {
     color: var(--muted);
     background: rgba(23, 20, 13, 0.08);
@@ -989,7 +689,7 @@ data: {JSON.stringify(latestSnapshot, null, 2)}</code></pre>
   }
 
   .grains {
-    color: var(--ink-2);
+    color: var(--olive);
     font-size: 0.62rem;
   }
 
@@ -1197,7 +897,7 @@ data: {JSON.stringify(latestSnapshot, null, 2)}</code></pre>
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 0.48rem 0.7rem;
+    padding: 0.48rem 0.75rem;
     transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
   }
 
@@ -1270,10 +970,10 @@ data: {JSON.stringify(latestSnapshot, null, 2)}</code></pre>
   }
 
   .insp-body {
-    padding: 1rem 1.1rem;
+    padding: 1.1rem 1.2rem;
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
+    gap: 0.95rem;
     flex: 1;
     min-width: 0;
   }
@@ -1282,14 +982,55 @@ data: {JSON.stringify(latestSnapshot, null, 2)}</code></pre>
     color: var(--sage);
     font-size: 0.62rem;
     letter-spacing: 0.08em;
-    text-transform: none;
-    overflow-wrap: anywhere;
+  }
+
+  .merchant-summary {
+    border: 1px solid rgba(243, 239, 228, 0.16);
+    background: rgba(0, 0, 0, 0.25);
+    padding: 0.4rem 0.9rem;
+  }
+
+  .ms-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px dashed rgba(243, 239, 228, 0.14);
+    font-size: 0.88rem;
+  }
+
+  .ms-row:last-child {
+    border-bottom: 0;
+  }
+
+  .ms-k {
+    color: rgba(243, 239, 228, 0.55);
+  }
+
+  .ms-v {
+    color: var(--paper-hi);
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .ms-v.paid {
+    color: var(--sage);
+  }
+
+  .ms-v.expired {
+    color: rgba(243, 239, 228, 0.5);
+  }
+
+  .activity-head {
+    color: rgba(243, 239, 228, 0.52);
+    font-size: 0.58rem;
   }
 
   .log-list {
     display: flex;
     flex-direction: column;
-    gap: 0.38rem;
+    gap: 0.45rem;
     padding-bottom: 0.7rem;
     border-bottom: 1px solid rgba(243, 239, 228, 0.14);
   }
@@ -1297,9 +1038,9 @@ data: {JSON.stringify(latestSnapshot, null, 2)}</code></pre>
   .log-row {
     display: grid;
     grid-template-columns: auto auto minmax(0, 1fr);
-    gap: 0.55rem;
+    gap: 0.6rem;
     align-items: baseline;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
   }
 
   .log-t {
@@ -1310,48 +1051,40 @@ data: {JSON.stringify(latestSnapshot, null, 2)}</code></pre>
   .log-ev {
     color: var(--rust);
     font-size: 0.58rem;
-    text-transform: none;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
   }
 
   .log-msg {
-    color: rgba(243, 239, 228, 0.78);
-    line-height: 1.35;
+    color: rgba(243, 239, 228, 0.82);
+    line-height: 1.4;
   }
 
-  .wh-headers {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    line-height: 1.65;
-    padding: 0.65rem 0.8rem;
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(243, 239, 228, 0.12);
-    overflow-wrap: anywhere;
+  .merchant-foot,
+  .dev-note {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: rgba(243, 239, 228, 0.66);
+    margin-top: auto;
   }
 
-  .h-k {
-    color: var(--sage);
-  }
-
-  .h-v {
-    color: rgba(243, 239, 228, 0.84);
+  .merchant-foot strong {
+    color: var(--paper-hi);
   }
 
   .insp-code {
     margin: 0;
-    padding: 0.85rem 0.9rem;
+    padding: 0.9rem 1rem;
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid rgba(243, 239, 228, 0.12);
     overflow: auto;
-    max-height: 330px;
     flex: 1;
   }
 
   .insp-code code {
     font-family: var(--mono);
-    font-size: 0.7rem;
-    line-height: 1.55;
-    color: rgba(243, 239, 228, 0.86);
+    font-size: 0.74rem;
+    line-height: 1.65;
+    color: rgba(243, 239, 228, 0.88);
     white-space: pre;
   }
 

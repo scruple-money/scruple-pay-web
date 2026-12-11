@@ -7,14 +7,14 @@
     '@graph': [
       {
         '@type': 'TechArticle',
-        headline: 'ScruplePay Operator & Developer Documentation',
-        name: 'ScruplePay Documentation',
+        headline: 'ScruplePay Setup & Operator Guide',
+        name: 'ScruplePay Setup Guide',
         version: '0.1.0',
         url: 'https://pay.scruple.money/docs/',
         inLanguage: 'en',
         author: { '@type': 'Organization', name: 'Scruple', url: 'https://scruple.money/' },
         description:
-          'Complete self-hosting, SIP-0002 post-quantum ecash (scruple-mint), on-chain wallet custody, TOTP 2FA, hosted checkout, signed webhooks, MCP server, and environment configuration documentation for ScruplePay.'
+          'Step-by-step setup and operator guide for ScruplePay: launching your checkout server, configuring instant digital cash and offline savings vaults, enabling two-factor security, and connecting online stores.'
       },
       {
         '@type': 'BreadcrumbList',
@@ -30,8 +30,8 @@
 </script>
 
 <SeoHead
-  title="Documentation — ScruplePay (pay.scruple.money)"
-  description="Deploy and operate ScruplePay: Docker Compose quickstart, SIP-0002 post-quantum ecash (scruple-mint) setup, external node config, watch-only cold wallets, v2 multisig vaults, optional 2FA-enforced HD hot wallets, HMAC webhooks, and MCP server."
+  title="Setup Guide — ScruplePay (pay.scruple.money)"
+  description="Step-by-step guide to launching ScruplePay for your business: quick installation, custom domain HTTPS, instant payments, offline savings vaults, two-factor security, and store notifications."
   path="/docs/"
   type="article"
   jsonLd={docsJsonLd}
@@ -40,18 +40,18 @@
 <article>
   <header class="doc-head">
     <div class="container">
-      <p class="eyebrow">ScruplePay · Operator &amp; Developer Guide</p>
-      <h1>Complete<br /><em>documentation.</em></h1>
+      <p class="eyebrow">ScruplePay · Setup &amp; Operator Guide</p>
+      <h1>Setup<br /><em>guide.</em></h1>
       <p class="lede">
-        Everything needed to self-host ScruplePay in production, connect allowlisted SIP-0002 ecash
-        mints, configure watch-only cold storage or a 2FA-protected HD hot wallet, verify HMAC
-        webhooks, and connect AI agents over MCP.
+        Everything you or your IT team need to launch ScruplePay, connect your custom domain,
+        choose how your store holds funds, turn on two-factor security, and integrate with your
+        website.
       </p>
       <div class="meta-row">
-        <span class="mono">SIP-0002 v1.1 Ecash</span>
-        <span class="mono">Scruple node v0.0.2</span>
-        <a class="mono link" href="/api/">API &amp; MCP Reference →</a>
-        <a class="mono link" href="/architecture/">Architecture Spec →</a>
+        <span class="mono">ScruplePay v0.1.0</span>
+        <span class="mono">Free &amp; Open Source</span>
+        <a class="mono link" href="/api/">Developer API →</a>
+        <a class="mono link" href="/architecture/">Technical Architecture →</a>
         <button class="mono link no-print" type="button" onclick={() => window.print()}>Print ↓</button>
       </div>
     </div>

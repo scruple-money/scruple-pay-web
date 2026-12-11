@@ -1,7 +1,7 @@
 {
-  "name": "ScruplePay - Self-hosted payment processor for Scruple (XSL)",
+  "name": "ScruplePay - Accept Scruple Payments with Zero Fees",
   "short_name": "ScruplePay",
-  "description": "Open-source, self-hosted checkout and payment processor for Scruple (XSL / ℈) featuring SIP-0002 post-quantum ecash by default, watch-only cold wallets, optional 2FA-protected HD hot wallets, REST API, signed webhooks, and native MCP server.",
+  "description": "Free, open-source checkout software for businesses to accept Scruple payments online or in person—0% processing fees, instant settlement, and zero chargebacks.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f3efe4",

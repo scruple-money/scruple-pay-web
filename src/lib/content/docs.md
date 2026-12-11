@@ -1,6 +1,10 @@
-# ScruplePay Documentation
+# ScruplePay Setup Guide
 
-ScruplePay is an open-source, self-hosted payment processor and hosted checkout server for the **Scruple (`XSL` / `℈`)** cryptocurrency, with **SIP-0002 post-quantum Ecash (`scruple-mint`) as the default payment method** alongside full **On-Chain XSL** support. It runs as a single pure-Rust binary backed by SQLite (WAL mode) and a compiled Svelte 5 frontend, talking HTTP/JSON to allowlisted `scruple-mint` federations and integrating with an embedded or external unmodified upstream `scruple` validating node (`v0.0.2`).
+ScruplePay is free, open-source checkout software that lets your business accept **Scruple (`XSL` / `℈`)** payments online, by invoice, or at the counter—with **0% processing fees**, instant confirmation, and no chargebacks.
+
+> **Not technical?** You can send this page directly to your web developer or IT administrator—it takes about 10 minutes to install on a standard $5–$10/month cloud server, and everything after installation happens through a simple browser dashboard.
+
+Under the hood, ScruplePay supports **Instant Digital Cash** (fast everyday checkouts, enabled by default) alongside **Direct Transfers** straight into an offline savings vault or built-in store wallet. All technical setup, security, and server options are covered below.
 
 ## Quickstart with Docker Compose
 

@@ -1,81 +1,60 @@
 <script>
   const tabs = [
     {
-      id: 'docker',
-      label: 'Docker Compose',
-      caption: 'Boots an upstream validating scruple node (v0.0.2, --txindex) + scruple-pay, wired to your optional SIP-0002 scruple-mint federation.',
+      id: 'checklist',
+      label: 'Setup Overview',
+      caption: 'Everything happens in a guided browser setup—no complicated configuration required.',
       commands: [
-        '# 1. Clone ScruplePay and prepare environment config',
+        '# 1. Pick a small cloud server (e.g. DigitalOcean, Hetzner, Linode)',
+        '#    Any basic Linux server (~$5-$10/mo) with Docker works great.',
+        '',
+        '# 2. Launch ScruplePay (or ask your IT person / web developer)',
+        '#    Takes about 2 minutes with a single start command.',
+        '',
+        '# 3. Open your browser and finish the 3-step welcome wizard:',
+        '   -> Create your owner login & enable 2FA',
+        '   -> Name your store & save your 24-word recovery phrase on paper',
+        '   -> Choose Instant Digital Cash or link your offline savings vault',
+        '',
+        '# 4. Create your first payment link and start accepting Scruple!'
+      ]
+    },
+    {
+      id: 'docker',
+      label: 'Quick Launch (Docker)',
+      caption: 'Share these four lines with your IT admin or web developer to spin up your server.',
+      commands: [
+        '# Download ScruplePay',
         'git clone https://github.com/scruple-money/scruple-pay.git',
         'cd scruple-pay',
         'cp .env.example .env',
         '',
-        '# 2. Set public HTTPS URL & optional SIP-0002 ecash mint(s) in .env',
-        '# SCRUPLEPAY_PUBLIC_URL=https://pay.example.com',
-        '# SCRUPLEPAY_BIND_HOST=127.0.0.1',
-        '# SCRUPLE_MINT_URL=https://mint.example.com',
-        '# SCRUPLE_MINT_URLS=https://g1.mint.example.com,https://g2.mint.example.com',
-        '',
-        '# 3. Launch embedded scruple-node + scruplepay',
+        '# Start your checkout server',
         'docker compose up -d',
-        'docker compose ps',
         '',
-        '# 4. Open http://localhost:8080 to bootstrap admin, store & ecash mint'
+        '# Open http://localhost:8080 (or your business domain) to finish setup'
       ]
     },
     {
-      id: 'external',
-      label: 'External Node',
-      caption: 'Connect ScruplePay to an existing validating scruple node (--txindex) and external or local scruple-mint guardians.',
+      id: 'domain',
+      label: 'Custom Domain',
+      caption: 'Put your checkout on your own branded address like pay.yourbusiness.com with automatic HTTPS.',
       commands: [
-        '# Configure external RPC URL, cookie/token & ecash mint in .env:',
-        '# SCRUPLE_NODE_MODE=external',
-        '# SCRUPLE_NETWORK=mainnet',
-        '# SCRUPLE_RPC_URL=http://host.docker.internal:18332',
-        '# SCRUPLE_RPC_COOKIE_PATH=/cookie/.cookie',
-        '# SCRUPLE_MINT_URL=https://mint.example.com',
-        '# (For local/host http:// mints on mainnet/testnet: SCRUPLE_MINT_ALLOW_LOCAL=true)',
+        '# 1. Point pay.yourbusiness.com to your server IP in your DNS settings',
         '',
-        '# Start standalone ScruplePay container (no embedded node)',
-        'docker compose -f docker-compose.external-node.yml up -d'
-      ]
-    },
-    {
-      id: 'cold',
-      label: 'Cold Addresses',
-      caption: 'Generate offline watch-only Bech32m addresses or a native 2-of-3 SQIsign multisig vault for on-chain invoices & ecash melts.',
-      commands: [
-        '# Option A: Generate a watch-only address pool offline (zero server keys)',
-        'scruple wallet new --wallet merchant.json --encrypt',
-        'for i in $(seq 1 50); do scruple wallet new --wallet merchant.json; done',
-        'scruple wallet list --network mainnet --wallet merchant.json',
+        '# 2. Add these 5 lines to Caddy for automatic HTTPS certificates:',
+        'pay.yourbusiness.com {',
+        '    reverse_proxy 127.0.0.1:8080 {',
+        '        flush_interval -1',
+        '    }',
+        '}',
         '',
-        '# Option B: Derive a canonical 2-of-3 v2 multisig cold vault (xsl1z...)',
-        'scruple multisig address --network mainnet --threshold 2 \\',
-        '  --pubkey <cosigner1_hex> \\',
-        '  --pubkey <cosigner2_hex> \\',
-        '  --pubkey <cosigner3_hex>'
-      ]
-    },
-    {
-      id: 'devnet',
-      label: 'Local Devnet',
-      caption: 'One-command devnet with isolated node, optional local scruple-mint wiring, and ready-to-paste ecash & on-chain helpers.',
-      commands: [
-        '# Requires Rust 1.80+, git, Node 22+, and local scruple binary',
-        '# Pass SCRUPLE_MINT_URL (or SCRUPLE_MINT_URLS) if running a local devnet mint',
-        'SCRUPLE_MINT_URL=http://127.0.0.1:8090 ./scripts/dev-local.sh',
-        '',
-        '# Optional: Run Svelte 5 frontend with Vite hot-reload (proxies :8080)',
-        'cd frontend && npm install && npm run dev',
-        '',
-        '# Run full backend & frontend verification suite',
-        'cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings && cargo test --locked'
+        '# Customers now see your own brand and domain at every checkout!'
       ]
     }
   ];
 
-  let active = $state('docker');
+  let active = $state('checklist');
   let copied = $state(false);
   let tab = $derived(tabs.find((t) => t.id === active) ?? tabs[0]);
 
@@ -94,11 +73,11 @@
 <div class="terminal">
   <div class="chrome">
     <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
-    <span class="title mono">scruple-pay · {tab.id}</span>
+    <span class="title mono">scruplepay · {tab.label.toLowerCase()}</span>
     <button class="copy mono" type="button" onclick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
   </div>
 
-  <div class="tabbar" role="tablist" aria-label="Deployment quickstart">
+  <div class="tabbar" role="tablist" aria-label="Getting started steps">
     {#each tabs as t}
       <button
         type="button"
@@ -197,7 +176,7 @@
   .caption {
     padding: 0.9rem 1.1rem 0;
     font-size: 0.85rem;
-    color: rgba(243, 239, 228, 0.58);
+    color: rgba(243, 239, 228, 0.62);
   }
 
   pre {
@@ -213,7 +192,7 @@
   }
 
   .comment {
-    color: rgba(243, 239, 228, 0.42);
+    color: rgba(243, 239, 228, 0.52);
   }
 
   .cmd {

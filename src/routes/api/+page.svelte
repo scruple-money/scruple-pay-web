@@ -26,16 +26,16 @@
   const apiJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
-    headline: 'ScruplePay REST API, Webhooks & MCP Reference',
+    headline: 'ScruplePay Developer API & Webhooks Reference',
     url: 'https://pay.scruple.money/api/',
     description:
-      'Complete REST API, SIP-0002 Ecash checkout & admin wallet endpoints, Hosted Checkout SSE, HMAC-SHA256 webhooks, TOTP 2FA, on-chain wallets, and Streamable HTTP MCP Server reference for ScruplePay.'
+      'Complete developer reference for integrating ScruplePay into online stores and billing pipelines: invoices, hosted checkout, real-time order notifications, and automation tools.'
   };
 </script>
 
 <SeoHead
-  title="API & MCP Reference — ScruplePay (pay.scruple.money)"
-  description="Browse every ScruplePay endpoint: SIP-0002 Ecash Checkout & Wallet API, Hosted Checkout SSE, Merchant REST API, Admin Auth & TOTP 2FA, On-Chain Watch-Only & HD Hot Wallets, Native MCP Server tools, and error codes."
+  title="Developer API — ScruplePay (pay.scruple.money)"
+  description="Connect ScruplePay to your online store or billing system: create invoices, listen for real-time payment notifications, manage store settings, and connect automation tools."
   path="/api/"
   type="article"
   jsonLd={apiJsonLd}
@@ -44,13 +44,12 @@
 <article>
   <header class="api-head">
     <div class="container">
-      <p class="eyebrow">ScruplePay · Developer Reference</p>
-      <h1>REST API &amp;<br /><em>MCP reference.</em></h1>
+      <p class="eyebrow">ScruplePay · For Web Developers</p>
+      <h1>Developer API &amp;<br /><em>integrations.</em></h1>
       <p class="lede">
-        Exact integer <code>grains</code> and decimal <code>XSL</code> strings, instant SIP-0002
-        ecash token redemption at <code>POST /api/v1/checkout/:id/ecash</code>, scoped
-        <code>sp_…</code> Bearer keys, live OpenAPI 3.1 at <code>/api/v1/openapi.json</code>, and
-        Streamable HTTP MCP at <code>POST /mcp</code>.
+        Everything a web developer needs to connect ScruplePay to an online store, billing system,
+        or automation tool—complete with live OpenAPI docs at <code>/api/v1/openapi.json</code>,
+        signed order notifications, and AI/automation tools at <code>POST /mcp</code>.
       </p>
 
       <div class="conventions">
