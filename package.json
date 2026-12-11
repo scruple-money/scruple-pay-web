@@ -1,0 +1,29 @@
+{
+  "name": "scruple-pay-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dedicated microsite and documentation portal for ScruplePay (pay.scruple.money), the open-source self-hosted payment processor for Scruple (XSL / ℈).",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
+    "og": "node scripts/build-og.mjs"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^3.0.8",
+    "@sveltejs/kit": "^2.20.0",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "marked": "^15.0.7",
+    "svelte": "^5.20.0",
+    "svelte-check": "^4.1.4",
+    "vite": "^6.2.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.1.0",
+    "@fontsource-variable/newsreader": "^5.1.0",
+    "@fontsource-variable/noto-serif-display": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.1.0"
+  }
+}
